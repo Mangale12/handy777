@@ -34,8 +34,14 @@ class ChatController extends Controller
                 return $this->deleteMessage($request);
             case 'get_messages':
                 return $this->getMessages($request);
+            case 'get_questions':
+                return $this->getQuestions($request);
+            case 'get_quick_questions':
+                return $this->getQuickQuestions($request);
             case 'heartbeat':
                 return $this->heartbeat($request);
+            case 'update_profile':
+                return $this->updateProfile($request);
             case 'check_rate_limit':
                 return $this->checkRateLimit($request);
             case 'reopen_session':
@@ -72,7 +78,8 @@ class ChatController extends Controller
         // and is used only to enrich the visitor profile in the chat UI.
         $form = $this->formForEmail($email);
 
-        $name = trim((string) ($form->full_name ?? $chatEmail->display_name ?? $email));
+        $profile = $this->profilePayload($chatEmail, $form);
+        $name = $profile['full_name'] ?: $email;
         $session = DB::table('chat_sessions')
             ->where('status', 'open')
             ->where(function ($query) use ($email, $data) {
@@ -101,7 +108,7 @@ class ChatController extends Controller
             return response()->json([
                 'session_id' => $session->session_id,
                 'new' => false,
-                'user' => $form ? $this->formPayload($form) : ['full_name' => $name, 'email' => $email],
+                'user' => $profile,
             ]);
         }
 
@@ -126,7 +133,126 @@ class ChatController extends Controller
         return response()->json([
             'session_id' => $sessionId,
             'new' => true,
-            'user' => $form ? $this->formPayload($form) : ['full_name' => $name, 'email' => $email],
+            'user' => $profile,
+        ]);
+    }
+
+    private function getQuestions(Request $request): JsonResponse
+    {
+        $this->visitorSession($request);
+
+        if (!Schema::hasTable('chat_questions')) {
+            return response()->json(['questions' => []]);
+        }
+
+        $questions = DB::table('chat_questions')
+            ->select(['id', 'question'])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json(['questions' => $questions]);
+    }
+
+    private function getQuickQuestions(Request $request): JsonResponse
+    {
+        $this->visitorSession($request);
+
+        if (!Schema::hasTable('chat_quick_questions')) {
+            return response()->json(['quick_questions' => []]);
+        }
+
+        $quickQuestions = DB::table('chat_quick_questions')
+            ->select(['id', 'question'])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json(['quick_questions' => $quickQuestions]);
+    }
+
+    private function updateProfile(Request $request): JsonResponse
+    {
+        $session = $this->visitorSession($request);
+        $currentEmail = Str::lower(trim((string) $session->visitor_email));
+        $chatEmail = $this->chatEmailForEmail($currentEmail);
+
+        if (!$chatEmail) {
+            return response()->json(['error' => 'Your chat account could not be found.'], 403);
+        }
+
+        $data = $request->validate([
+            'full_name' => ['nullable', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150'],
+            'number' => ['nullable', 'string', 'max:50'],
+            'game_id' => ['nullable', 'string', 'max:100'],
+            'facebook_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $email = Str::lower(trim($data['email']));
+        $fullName = trim((string) ($data['full_name'] ?? ''));
+        $number = trim((string) ($data['number'] ?? ''));
+        $gameId = trim((string) ($data['game_id'] ?? ''));
+        $facebookName = trim((string) ($data['facebook_name'] ?? ''));
+
+        $duplicate = DB::table('chat_emails')
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$email])
+            ->where('id', '!=', $chatEmail->id)
+            ->exists();
+
+        if ($duplicate) {
+            return response()->json(['error' => 'That email is already assigned to another chat account.'], 422);
+        }
+
+        $form = $this->formForEmail($currentEmail);
+
+        DB::transaction(function () use (
+            $chatEmail,
+            $form,
+            $session,
+            $email,
+            $fullName,
+            $number,
+            $gameId,
+            $facebookName
+        ) {
+            DB::table('chat_emails')
+                ->where('id', $chatEmail->id)
+                ->update([
+                    'email' => $email,
+                    'display_name' => $fullName ?: null,
+                    'phone' => $number ?: null,
+                    'game_id' => $gameId ?: null,
+                    'facebook_name' => $facebookName ?: null,
+                    'updated_at' => now(),
+                ]);
+
+            if ($form) {
+                $form->update([
+                    'full_name' => $fullName ?: null,
+                    'email' => $email,
+                    'number' => $number ?: null,
+                    'game_id' => $gameId ?: null,
+                    'facebook_name' => $facebookName ?: null,
+                ]);
+            }
+
+            DB::table('chat_sessions')
+                ->where('session_id', $session->session_id)
+                ->update([
+                    'visitor_name' => $fullName ?: $email,
+                    'visitor_email' => $email,
+                    'last_activity' => now(),
+                ]);
+        });
+
+        $updatedChatEmail = DB::table('chat_emails')->where('id', $chatEmail->id)->first();
+        $updatedForm = $this->formForEmail($email);
+
+        return response()->json([
+            'success' => true,
+            'user' => $this->profilePayload($updatedChatEmail, $updatedForm),
         ]);
     }
 
@@ -161,9 +287,24 @@ class ChatController extends Controller
         $data = $request->validate([
             'message' => ['nullable', 'string', 'max:5000'],
             'reply_to_id' => ['nullable', 'integer'],
+            'chat_question_id' => ['nullable', 'integer'],
         ]);
         $messageText = trim((string) ($data['message'] ?? ''));
         $replyToId = isset($data['reply_to_id']) ? (int) $data['reply_to_id'] : null;
+        $chatQuestionId = isset($data['chat_question_id']) ? (int) $data['chat_question_id'] : null;
+        $chatQuestion = null;
+
+        if ($chatQuestionId !== null && Schema::hasTable('chat_questions')) {
+            $chatQuestion = DB::table('chat_questions')
+                ->where('id', $chatQuestionId)
+                ->first();
+
+            // Only attach an automatic reply when the message really came
+            // from the corresponding saved option.
+            if (!$chatQuestion || trim((string) $chatQuestion->question) !== $messageText) {
+                $chatQuestion = null;
+            }
+        }
 
         if ($replyToId !== null && !DB::table('chat_messages')
             ->where('id', $replyToId)
@@ -237,9 +378,32 @@ class ChatController extends Controller
                 'is_read' => 0,
             ]);
 
+        $autoReply = '';
+        if ($chatQuestion && (bool) $chatQuestion->auto_reply_enabled) {
+            $autoReply = trim((string) ($chatQuestion->auto_reply_message ?? ''));
+
+            if ($autoReply !== '') {
+                DB::table('chat_messages')->insert([
+                    'session_id' => $session->session_id,
+                    'sender' => 'agent',
+                    'message_type' => 'text',
+                    'message' => $autoReply,
+                    'status' => 'sent',
+                    'is_read' => 0,
+                    'created_at' => now(),
+                ]);
+
+                DB::table('chat_sessions')
+                    ->where('session_id', $session->session_id)
+                    ->update(['last_activity' => now()]);
+            }
+        }
+
         // Send the inactivity greeting only after the visitor has sent a real
         // message, never merely because the chat screen was opened.
-        $this->sendInactivityGreeting($session, $messageId);
+        if ($autoReply === '') {
+            $this->sendInactivityGreeting($session, $messageId);
+        }
 
         $storedMessage = $this->messageQuery()->where('m.id', $messageId)->first();
         $pushSessionId = $session->session_id;
@@ -531,6 +695,18 @@ class ChatController extends Controller
             ->first();
     }
 
+    private function chatEmailForEmail(string $email)
+    {
+        if (!Schema::hasTable('chat_emails')) {
+            return null;
+        }
+
+        return DB::table('chat_emails')
+            ->whereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($email))])
+            ->where('allow_chat', true)
+            ->first();
+    }
+
     private function chatEmailAllowed(string $email): bool
     {
         if (!$email || !Schema::hasTable('chat_emails')) {
@@ -554,18 +730,16 @@ class ChatController extends Controller
             ->update(['last_chat_at' => now(), 'updated_at' => now()]);
     }
 
-    private function formPayload(Form $form): array
+    private function profilePayload($chatEmail, ?Form $form): array
     {
         return [
-            'id' => $form->id,
-            'full_name' => $form->full_name,
-            'email' => $form->email,
-            'number' => $form->number,
-            'game_id' => $form->game_id,
-            'facebook_name' => $form->facebook_name,
-            'mail' => $form->mail,
-            'status_id' => $form->status_id,
-            'balance' => $form->balance,
+            'id' => $form->id ?? null,
+            'full_name' => trim((string) ($form->full_name ?? '')) ?: trim((string) ($chatEmail->display_name ?? '')),
+            'email' => trim((string) ($chatEmail->email ?? $form->email ?? '')),
+            'number' => $form->number ?? ($chatEmail->phone ?? null),
+            'game_id' => $form->game_id ?? ($chatEmail->game_id ?? null),
+            'facebook_name' => $form->facebook_name ?? ($chatEmail->facebook_name ?? null),
+            'chat_code' => $chatEmail->chat_code ?? null,
         ];
     }
 

@@ -48,7 +48,7 @@
         <section class="hero">
             <a class="home-link" href="{{ route('homePage') }}" aria-label="Back to home">← Home</a>
             @if (!empty($email))
-                <div class="home-email" title="{{ $email }}">Your email: {{ $email }}</div>
+                <div class="home-email" title="{{ $email }}">{{ $email }}</div>
             @endif
             <div class="brand" aria-hidden="true"><img src="{{ asset('images/abgaming.jpeg') }}" alt="AB Gaming"></div>
             <h1>Welcome to support</h1>

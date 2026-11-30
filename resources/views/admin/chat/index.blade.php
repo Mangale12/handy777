@@ -154,6 +154,31 @@
         .sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
         .sidebar-heading h1 { margin: 0; color: #101828; font-size: 33px; line-height: 1; letter-spacing: -.045em; }
         .heading-actions { display: flex; gap: 11px; }
+        .heading-menu { position: relative; }
+        .chat-more-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 20;
+            min-width: 190px;
+            padding: 6px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, .16);
+        }
+        .chat-more-menu[hidden] { display: none; }
+        .chat-more-menu a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 11px;
+            border-radius: 8px;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 650;
+        }
+        .chat-more-menu a:hover { color: var(--blue); background: var(--blue-soft); }
         .chat-tabs { display: flex; margin: 18px -24px 0; padding: 0 24px; border-bottom: 1px solid var(--line); }
         .chat-tab { position: relative; flex: 1; padding: 0 5px 12px; border: 0; color: #657086; background: transparent; font-size: 13px; font-weight: 650; }
         .chat-tab:hover, .chat-tab.active { color: var(--blue); }
@@ -401,6 +426,11 @@
         .reply-preview-close:hover { color: var(--ink); background: #e2e8f0; }
         .attachment-preview button { display: grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 50%; color: #64748b; background: #f1f5f9; }
         .attachment-preview button:hover { color: #b42318; background: #fee2e2; }
+        .quick-question-tags { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 8px 22px 9px; border-top: 1px solid var(--line); background: #fbfcfe; scrollbar-width: thin; }
+        .quick-question-tags[hidden] { display: none; }
+        .quick-question-tag { flex: 0 0 auto; padding: 7px 11px; border: 1px solid #c7d2fe; border-radius: 999px; color: #4f46e5; background: #eef2ff; font-size: 12px; font-weight: 650; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+        .quick-question-tag:hover { border-color: var(--blue); color: #fff; background: var(--blue); }
+        .quick-question-tag:disabled { cursor: wait; opacity: .55; }
         .send { color: #fff; background: var(--blue); }
         .send:disabled { cursor: not-allowed; opacity: .45; }
         .error { display: none; padding: 8px 22px; color: #b42318; background: #fff1f0; font-size: 12px; }
@@ -606,12 +636,24 @@
                 <div class="sidebar-heading">
                     <h1>Chats</h1>
                     <div class="heading-actions">
-                        <button class="round-button" type="button" title="New message" aria-label="New message">
+                        <a class="round-button" href="{{ route('admin.chat-emails.index') }}" title="Manage chat emails" aria-label="Manage chat emails">
                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 19h4l10.5-10.5a2.1 2.1 0 0 0-3-3L6 16v3ZM14.5 7.5l2 2"></path></svg>
-                        </button>
-                        <button class="round-button" type="button" title="More options" aria-label="More options">
-                            <svg fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
-                        </button>
+                        </a>
+                        <div class="heading-menu">
+                            <button id="chat-more-button" class="round-button" type="button" title="More options" aria-label="More options" aria-expanded="false" aria-controls="chat-more-menu">
+                                <svg fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
+                            </button>
+                            <div id="chat-more-menu" class="chat-more-menu" hidden>
+                                <a href="{{ route('admin.chat-questions.index') }}">
+                                    <i class="fa fa-question-circle" aria-hidden="true"></i>
+                                    <span>Chat Questions</span>
+                                </a>
+                                <a href="{{ route('admin.chat-quick-questions.index') }}">
+                                    <i class="fa fa-tags" aria-hidden="true"></i>
+                                    <span>Quick Questions</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <nav class="chat-tabs" aria-label="Chat filters">
@@ -682,6 +724,7 @@
                     <button id="reply-preview-close" class="reply-preview-close" type="button" aria-label="Cancel reply">&times;</button>
                 </div>
                 <div id="attachment-preview" class="attachment-preview" hidden></div>
+                <div id="quick-question-tags" class="quick-question-tags" hidden aria-label="Quick questions"></div>
                 <div class="composer">
                     <button id="add-file-button" class="composer-plus" type="button" title="Attach a file" aria-label="Attach a file"><svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M12 5v14M5 12h14"></path></svg></button>
                     <div class="composer-box">
@@ -752,6 +795,7 @@
         detailsOpen: false,
         settingsOpen: false,
         pendingFile: null,
+        quickQuestions: [],
         replyingTo: null,
         replyHighlightTimer: null,
         messageSearch: {
@@ -767,6 +811,7 @@
         sessions: @json(route('admin.chat.sessions')),
         messages: @json(route('admin.chat.messages', ['sessionId' => '__SESSION__'])),
         store: @json(route('admin.chat.messages.store', ['sessionId' => '__SESSION__'])),
+        quickQuestions: @json(route('admin.chat.quick-questions')),
         messageDelete: @json(route('admin.chat.message.destroy', ['sessionId' => '__SESSION__', 'messageId' => '__MESSAGE__'])),
         block: @json(route('admin.chat.block', ['sessionId' => '__SESSION__'])),
         close: @json(route('admin.chat.close', ['sessionId' => '__SESSION__'])),
@@ -788,6 +833,8 @@
     const searchInput = document.getElementById('search');
     const searchButton = document.getElementById('search-button');
     const settingsPanel = document.getElementById('settings-panel');
+    const chatMoreButton = document.getElementById('chat-more-button');
+    const chatMoreMenu = document.getElementById('chat-more-menu');
     const sessionIdButton = document.getElementById('session-id-button');
     const destroyButton = document.getElementById('destroy-button');
     const blockButton = document.getElementById('block-button');
@@ -800,6 +847,7 @@
     const fileButton = document.getElementById('file-button');
     const fileInput = document.getElementById('chat-file-input');
     const attachmentPreview = document.getElementById('attachment-preview');
+    const quickQuestionTags = document.getElementById('quick-question-tags');
     const replyPreview = document.getElementById('reply-preview');
     const replyPreviewTitle = document.getElementById('reply-preview-title');
     const replyPreviewText = document.getElementById('reply-preview-text');
@@ -1152,6 +1200,58 @@
         return data;
     }
 
+    async function loadQuickQuestions() {
+        try {
+            const response = await fetch(urls.quickQuestions, {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin',
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            state.quickQuestions = Array.isArray(data.quick_questions)
+                ? data.quick_questions.filter(item => item && item.id && item.question)
+                : [];
+            renderQuickQuestionTags();
+        } catch (_) {
+            // Quick tags are optional; the composer remains available if they fail to load.
+        }
+    }
+
+    function renderQuickQuestionTags() {
+        quickQuestionTags.innerHTML = '';
+        quickQuestionTags.hidden = !state.activeId || !state.quickQuestions.length;
+        if (quickQuestionTags.hidden) return;
+
+        state.quickQuestions.forEach(quickQuestion => {
+            const tag = document.createElement('button');
+            tag.type = 'button';
+            tag.className = 'quick-question-tag';
+            tag.textContent = quickQuestion.question;
+            tag.title = `Send: ${quickQuestion.question}`;
+            tag.addEventListener('click', async () => {
+                if (tag.disabled || sessionFor()?.status === 'closed') return;
+                tag.disabled = true;
+                await sendMessage(quickQuestion.question);
+                tag.disabled = false;
+                updateQuickQuestionTagsState();
+            });
+            quickQuestionTags.appendChild(tag);
+        });
+        updateQuickQuestionTagsState();
+    }
+
+    function updateQuickQuestionTagsState() {
+        if (state.activeId && state.quickQuestions.length && !quickQuestionTags.children.length) {
+            renderQuickQuestionTags();
+            return;
+        }
+        const closed = !state.activeId || sessionFor()?.status === 'closed';
+        quickQuestionTags.hidden = !state.activeId || !state.quickQuestions.length;
+        quickQuestionTags.querySelectorAll('.quick-question-tag').forEach(tag => {
+            tag.disabled = closed;
+        });
+    }
+
     function sessionFor(id = state.activeId) {
         return state.sessions.find(session => session.session_id === id)
             || (state.activeSession && state.activeSession.session_id === id ? state.activeSession : null);
@@ -1362,6 +1462,7 @@
         callButton.title = phoneNumber ? `Call ${displayName}` : 'No phone number available';
         callButton.setAttribute('aria-label', callButton.title);
         updateComposerState(session);
+        updateQuickQuestionTagsState();
 
         const profileAvatar = document.getElementById('profile-avatar');
         profileAvatar.className = `avatar profile-avatar-large ${avatarTone(displayName)}`;
@@ -1651,9 +1752,10 @@
         finally { state.loading = false; }
     }
 
-    async function sendMessage() {
-        const message = input.value.trim();
-        const file = state.pendingFile;
+    async function sendMessage(messageOverride = null) {
+        const quickMessage = messageOverride !== null;
+        const message = quickMessage ? String(messageOverride).trim() : input.value.trim();
+        const file = quickMessage ? null : state.pendingFile;
         if (!state.activeId || (!message && !file) || sessionFor()?.status === 'closed') return;
         sendButton.disabled = true;
         setError();
@@ -1723,6 +1825,7 @@
         fileInput.value = '';
         renderAttachmentPreview();
         updateComposerState(null);
+        updateQuickQuestionTagsState();
         history.replaceState({}, '', urls.index);
     }
 
@@ -1799,6 +1902,18 @@
         }
     });
     searchButton.addEventListener('click', searchAndOpenMatch);
+    chatMoreButton.addEventListener('click', event => {
+        event.stopPropagation();
+        const open = chatMoreMenu.hidden;
+        chatMoreMenu.hidden = !open;
+        chatMoreButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', event => {
+        if (!chatMoreMenu.contains(event.target) && event.target !== chatMoreButton) {
+            chatMoreMenu.hidden = true;
+            chatMoreButton.setAttribute('aria-expanded', 'false');
+        }
+    });
     document.querySelectorAll('.chat-tab').forEach(tab => tab.addEventListener('click', () => {
         const status = tab.dataset.status;
         setActiveTab(status);
@@ -1869,6 +1984,7 @@
     setActiveTab(state.status);
     renderSessions();
     setDetailsOpen(false);
+    loadQuickQuestions();
     if (state.activeId && sessionFor()) {
         renderChatHeader(sessionFor());
         showChat();

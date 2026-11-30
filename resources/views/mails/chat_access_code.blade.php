@@ -11,8 +11,15 @@
             <td align="center">
                 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(23,32,51,.10);">
                     <tr>
-                        <td style="padding:28px 32px;text-align:center;background:linear-gradient(135deg,#246bfe,#7448f5);color:#ffffff;">
-                            <h1 style="margin:0;font-size:25px;">Support chat access</h1>
+                        <td background="{{ asset('images/abgaming.jpeg') }}" style="height:220px;padding:0;text-align:center;background-color:#090b19;background-image:url('{{ asset('images/abgaming.jpeg') }}');background-position:center 68%;background-repeat:no-repeat;background-size:cover;color:#ffffff;">
+                            <!-- The background attribute provides a fallback for older email clients. -->
+                            <table width="100%" height="220" cellpadding="0" cellspacing="0" role="presentation">
+                                <tr>
+                                    <td style="padding:28px 32px;background-color:rgba(9,11,25,.58);color:#ffffff;">
+                                        <h1 style="margin:0;font-size:25px;">Support chat access</h1>
+                                    </td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
                     <tr>

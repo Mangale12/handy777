@@ -6,6 +6,7 @@
     $chatPhone = trim((string) data_get($user, 'number', ''));
     $chatGameId = trim((string) data_get($user, 'game_id', ''));
     $chatFacebookName = trim((string) data_get($user, 'facebook_name', ''));
+    $chatCodeDisplay = trim((string) ($chat_code ?? session('chat_code', '')));
     $chatSupportName = 'AB Gaming Support';
     $chatUserInitial = strtoupper(substr($chatFullName ?: 'U', 0, 1));
     $chatSupportPhone = trim((string) config('app.support_phone', ''));
@@ -288,18 +289,51 @@
             white-space: nowrap;
         }
 
-        .chat-home-email {
+        .chat-home-tools {
             position: absolute;
-            top: calc(var(--safe-top) + 48px);
+            top: calc(var(--safe-top) + 14px);
             left: 12px;
             z-index: 2;
-            max-width: min(220px, calc(100vw - 24px));
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-home-link {
+            position: static;
+        }
+
+        .chat-home-email {
+            position: absolute;
+            top: calc(var(--safe-top) + 52px);
+            left: 12px;
+            z-index: 2;
+            max-width: min(190px, calc(100vw - 24px));
+            min-width: 0;
             overflow: hidden;
             color: rgba(255,255,255,.82);
             font-size: 10px;
             font-weight: 650;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .profile-header-edit {
+            display: inline-flex;
+            width: 30px;
+            height: 30px;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 50%;
+            color: #fff;
+            background: rgba(255,255,255,.12);
+            cursor: pointer;
+        }
+
+        .profile-header-edit:hover {
+            background: rgba(255,255,255,.24);
         }
 
         /* ── Account details drawer ── */
@@ -391,6 +425,32 @@
             cursor: pointer;
         }
 
+        .user-details-heading-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .user-details-edit {
+            display: inline-flex;
+            width: 32px;
+            height: 32px;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            color: var(--ios-blue);
+            background: var(--ios-surface);
+            cursor: pointer;
+        }
+
+        .user-details-edit:hover,
+        .user-details-edit[aria-expanded="true"] {
+            color: #fff;
+            background: var(--ios-blue);
+        }
+
         .user-details-profile {
             display: flex;
             align-items: center;
@@ -449,6 +509,100 @@
             margin: 0;
             overflow-wrap: anywhere;
             font-size: 14px;
+        }
+
+        .user-details-list dd small,
+        .profile-edit-hint {
+            display: block;
+            margin-top: 4px;
+            color: var(--ios-gray-text);
+            font-size: 11px;
+        }
+
+        .profile-edit-form {
+            display: grid;
+            gap: 13px;
+        }
+
+        .profile-edit-form[hidden] {
+            display: none;
+        }
+
+        .profile-edit-form label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--ios-gray-text);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .profile-edit-form input {
+            width: 100%;
+            min-height: 40px;
+            padding: 9px 10px;
+            border: 1px solid var(--ios-border);
+            border-radius: 9px;
+            outline: 0;
+            color: var(--ios-text);
+            background: var(--ios-bg);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .profile-edit-form input:focus {
+            border-color: var(--ios-blue);
+            box-shadow: 0 0 0 3px rgba(36,107,254,.13);
+        }
+
+        .profile-edit-form input[readonly] {
+            color: var(--ios-gray-text);
+            background: var(--ios-surface);
+        }
+
+        .profile-edit-error {
+            display: none;
+            color: #b42318;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .profile-edit-error.show {
+            display: block;
+        }
+
+        .profile-edit-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .profile-edit-actions button {
+            min-height: 40px;
+            flex: 1;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .profile-edit-cancel {
+            color: var(--ios-text);
+            background: var(--ios-surface);
+        }
+
+        .profile-edit-save {
+            color: #fff;
+            background: var(--ios-blue);
+        }
+
+        .profile-edit-actions button:disabled {
+            cursor: wait;
+            opacity: .6;
         }
 
         .agent-status {
@@ -676,6 +830,43 @@
             justify-content: flex-start;
         }
 
+        .message-line {
+            display: flex;
+            width: 100%;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .msg-row.visitor .message-line {
+            justify-content: flex-end;
+        }
+
+        .msg-row.agent .message-line {
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            display: inline-flex;
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255,255,255,.9);
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(135deg, #246bfe, #7448f5);
+            box-shadow: 0 4px 10px rgba(31,48,110,.18);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .02em;
+            line-height: 1;
+        }
+
+        .message-avatar.agent {
+            background: linear-gradient(135deg, #0f172a, #4f46e5);
+        }
+
         .bubble {
             max-width: 75%;
             padding: 8px 14px;
@@ -780,7 +971,7 @@
         .message-stack {
             display: flex;
             flex-direction: column;
-            max-width: 75%;
+            max-width: min(75%, calc(100% - 38px));
             position: relative;
         }
 
@@ -1149,6 +1340,93 @@
             padding: 0 40px;
         }
 
+        .chat-question-options {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            width: 100%;
+            margin: 8px 0 14px;
+        }
+
+        .chat-question-options[hidden] { display: none; }
+
+        .chat-question-intro {
+            margin: 2px 4px 1px;
+            color: var(--ios-gray-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .chat-question-option {
+            display: flex;
+            width: 100%;
+            min-height: 54px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin: 0;
+            padding: 12px 13px;
+            border: 1px solid var(--ios-purple);
+            border-radius: 15px;
+            color: var(--ios-purple);
+            background: rgba(255,255,255,.12);
+            box-shadow: none;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 650;
+            line-height: 1.35;
+            text-align: left;
+            cursor: pointer;
+            transition: background .2s, color .2s, transform .1s, opacity .2s;
+        }
+
+        .chat-question-option:hover {
+            color: #fff;
+            background: var(--ios-purple);
+            filter: none;
+        }
+
+        .chat-question-option:active { transform: scale(.99); }
+        .chat-question-option:disabled { opacity: .55; cursor: wait; }
+        .chat-question-option-arrow { flex: 0 0 auto; font-size: 23px; font-weight: 400; line-height: 1; }
+
+        [data-theme="dark"] .chat-question-option { background: rgba(21,27,51,.54); }
+
+        .quick-question-tags {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 7px;
+            overflow-x: auto;
+            padding: 8px 12px 9px;
+            border-top: 1px solid rgba(220,229,255,.9);
+            background: rgba(255,255,255,.88);
+            scrollbar-width: thin;
+        }
+
+        .quick-question-tags[hidden] { display: none; }
+
+        .quick-question-tag {
+            flex: 0 0 auto;
+            padding: 7px 11px;
+            border: 1px solid #c7d2fe;
+            border-radius: 999px;
+            color: #4f46e5;
+            background: #eef2ff;
+            font-size: 12px;
+            font-weight: 650;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s, color .2s, opacity .2s;
+        }
+
+        .quick-question-tag:hover { border-color: var(--ios-blue); color: #fff; background: var(--ios-blue); }
+        .quick-question-tag:disabled { cursor: wait; opacity: .55; }
+
+        [data-theme="dark"] .quick-question-tags { border-color: var(--ios-border); background: rgba(15,22,48,.94); }
+        [data-theme="dark"] .quick-question-tag { border-color: #3b4b90; color: #c7d2fe; background: #1b2450; }
+
         .new-msg-pill {
             position: absolute;
             left: 50%;
@@ -1207,9 +1485,14 @@
         </div>
 
         <header>
-            <a class="chat-home-link" href="{{ route('homePage') }}" aria-label="Back to home">← Home</a>
+            <div class="chat-home-tools">
+                <a class="chat-home-link" href="{{ route('homePage') }}" aria-label="Back to home">← Home</a>
+                <button id="profile-header-edit" class="profile-header-edit" type="button" aria-label="Edit your details" title="Edit your details">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 16l-1 4ZM14.5 7.5l2 2"></path></svg>
+                </button>
+            </div>
             @if (!empty($email))
-                <div class="chat-home-email" title="{{ $email }}">Your email: {{ $email }}</div>
+                <div id="chat-email-display-box" class="chat-home-email" title="{{ $email }}"><span id="chat-email-display">{{ $email }}</span></div>
             @endif
             <div class="chat-header-actions">
                 @if ($chatSupportPhoneHref)
@@ -1271,7 +1554,12 @@
                         <div class="user-details-eyebrow">Your account</div>
                         <h2 id="user-details-title">User details</h2>
                     </div>
-                    <button id="user-details-close" class="user-details-close" type="button" aria-label="Close user details">&times;</button>
+                    <div class="user-details-heading-actions">
+                        <button id="profile-drawer-edit" class="user-details-edit" type="button" aria-label="Edit your details" title="Edit your details">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 16l-1 4ZM14.5 7.5l2 2"></path></svg>
+                        </button>
+                        <button id="user-details-close" class="user-details-close" type="button" aria-label="Close user details">&times;</button>
+                    </div>
                 </div>
 
                 <div class="user-details-profile">
@@ -1282,23 +1570,49 @@
                     </span>
                 </div>
 
-                <dl class="user-details-list">
-                    @if ($chatFullName)
-                        <div><dt>Full name</dt><dd>{{ $chatFullName }}</dd></div>
-                    @endif
-                    @if ($chatEmail)
-                        <div><dt>Email</dt><dd>{{ $chatEmail }}</dd></div>
-                    @endif
-                    @if ($chatPhone)
-                        <div><dt>Phone</dt><dd>{{ $chatPhone }}</dd></div>
-                    @endif
-                    @if ($chatGameId)
-                        <div><dt>Game ID</dt><dd>{{ $chatGameId }}</dd></div>
-                    @endif
-                    @if ($chatFacebookName)
-                        <div><dt>Facebook</dt><dd>{{ $chatFacebookName }}</dd></div>
-                    @endif
-                </dl>
+                <div id="profile-view">
+                    <dl class="user-details-list">
+                        <div><dt>User code</dt><dd id="profile-code-value">{{ $chatCodeDisplay ?: 'Not available' }}<small>This cannot be changed.</small></dd></div>
+                        <div><dt>Full name</dt><dd id="profile-name-value">{{ $chatFullName ?: 'Not provided' }}</dd></div>
+                        <div><dt>Email</dt><dd id="profile-email-value">{{ $chatEmail ?: 'Not provided' }}</dd></div>
+                        <div><dt>Phone</dt><dd id="profile-number-value">{{ $chatPhone ?: 'Not provided' }}</dd></div>
+                        <div><dt>Game ID</dt><dd id="profile-game-id-value">{{ $chatGameId ?: 'Not provided' }}</dd></div>
+                        <div><dt>Facebook</dt><dd id="profile-facebook-value">{{ $chatFacebookName ?: 'Not provided' }}</dd></div>
+                    </dl>
+                </div>
+
+                <form id="profile-edit-form" class="profile-edit-form" hidden>
+                    <div>
+                        <label for="profile-code-input">User code</label>
+                        <input id="profile-code-input" type="text" value="{{ $chatCodeDisplay }}" readonly>
+                        <span class="profile-edit-hint">The user code is locked.</span>
+                    </div>
+                    <div>
+                        <label for="profile-name-input">Full name</label>
+                        <input id="profile-name-input" type="text" maxlength="100" autocomplete="name" value="{{ $chatFullName }}">
+                    </div>
+                    <div>
+                        <label for="profile-email-input">Email</label>
+                        <input id="profile-email-input" type="email" maxlength="150" autocomplete="email" required value="{{ $chatEmail }}">
+                    </div>
+                    <div>
+                        <label for="profile-number-input">Phone</label>
+                        <input id="profile-number-input" type="text" maxlength="50" autocomplete="tel" value="{{ $chatPhone }}">
+                    </div>
+                    <div>
+                        <label for="profile-game-id-input">Game ID</label>
+                        <input id="profile-game-id-input" type="text" maxlength="100" value="{{ $chatGameId }}">
+                    </div>
+                    <div>
+                        <label for="profile-facebook-input">Facebook</label>
+                        <input id="profile-facebook-input" type="text" maxlength="100" value="{{ $chatFacebookName }}">
+                    </div>
+                    <div id="profile-edit-error" class="profile-edit-error" role="alert"></div>
+                    <div class="profile-edit-actions">
+                        <button id="profile-edit-cancel" class="profile-edit-cancel" type="button">Cancel</button>
+                        <button id="profile-edit-save" class="profile-edit-save" type="submit">Save changes</button>
+                    </div>
+                </form>
             </aside>
         </div>
 
@@ -1315,6 +1629,8 @@
                 <span id="file-preview-name"></span>
             </div>
         </div>
+
+        <div id="quick-question-tags" class="quick-question-tags" hidden aria-label="Quick questions"></div>
 
         <footer>
             <div id="reply-preview" class="reply-preview" hidden>
@@ -1358,6 +1674,14 @@
         const submittedEmail = @json($email ?? '');
         const submittedChatCode = @json($chat_code ?? session('chat_code', ''));
         const submittedName = @json($chatFullName);
+        let profile = {
+            full_name: @json($chatFullName),
+            email: @json($chatEmail),
+            number: @json($chatPhone),
+            game_id: @json($chatGameId),
+            facebook_name: @json($chatFacebookName),
+            chat_code: @json($chatCodeDisplay),
+        };
         let sessionId = localStorage.getItem('wc_session_id') || null;
         let visitorEmail = submittedEmail || localStorage.getItem('wc_visitor_email') || null;
         let visitorChatCode = submittedChatCode || localStorage.getItem('wc_chat_code') || null;
@@ -1368,6 +1692,9 @@
         let replyingTo = null;
         let replyHighlightTimer = null;
         let loadedMessages = [];
+        let chatQuestions = [];
+        let chatQuestionOptions = null;
+        let quickQuestions = [];
         let conversationSearchHighlightTimer = null;
         let presenceMarkedOffline = false;
         let unreadWhileScrolled = 0;
@@ -1389,6 +1716,7 @@
         const removePreview = document.querySelector('.remove-preview');
         const newMsgPill = document.getElementById('new-msg-pill');
         const chatError = document.getElementById('chat-error');
+        const quickQuestionTags = document.getElementById('quick-question-tags');
         const replyPreview = document.getElementById('reply-preview');
         const replyPreviewTitle = document.getElementById('reply-preview-title');
         const replyPreviewText = document.getElementById('reply-preview-text');
@@ -1398,6 +1726,21 @@
         const userDetailsPanel = document.getElementById('user-details-panel');
         const userDetailsClose = document.getElementById('user-details-close');
         const userDetailsBackdrop = document.getElementById('user-details-backdrop');
+        const chatEmailDisplayBox = document.getElementById('chat-email-display-box');
+        const chatEmailDisplay = document.getElementById('chat-email-display');
+        const profileHeaderEdit = document.getElementById('profile-header-edit');
+        const profileDrawerEdit = document.getElementById('profile-drawer-edit');
+        const profileView = document.getElementById('profile-view');
+        const profileEditForm = document.getElementById('profile-edit-form');
+        const profileEditError = document.getElementById('profile-edit-error');
+        const profileEditCancel = document.getElementById('profile-edit-cancel');
+        const profileEditSave = document.getElementById('profile-edit-save');
+        const profileCodeInput = document.getElementById('profile-code-input');
+        const profileNameInput = document.getElementById('profile-name-input');
+        const profileEmailInput = document.getElementById('profile-email-input');
+        const profileNumberInput = document.getElementById('profile-number-input');
+        const profileGameIdInput = document.getElementById('profile-game-id-input');
+        const profileFacebookInput = document.getElementById('profile-facebook-input');
         const voiceCallButton = document.getElementById('voice-call-button');
         const conversationSearchToggle = document.getElementById('conversation-search-toggle');
         const conversationSearchPanel = document.getElementById('conversation-search-panel');
@@ -1407,6 +1750,80 @@
         const conversationSearchNext = document.getElementById('conversation-search-next');
         const conversationSearchClose = document.getElementById('conversation-search-close');
         let chatErrorTimer = null;
+
+        function profileText(value) {
+            const text = String(value || '').trim();
+            return text || 'Not provided';
+        }
+
+        function updateProfileView() {
+            const fullName = profileText(profile.full_name);
+            const email = profileText(profile.email);
+            const number = profileText(profile.number);
+            const gameId = profileText(profile.game_id);
+            const facebookName = profileText(profile.facebook_name);
+            const code = profileText(profile.chat_code);
+
+            document.getElementById('profile-code-value').firstChild.textContent = code;
+            document.getElementById('profile-name-value').textContent = fullName;
+            document.getElementById('profile-email-value').textContent = email;
+            document.getElementById('profile-number-value').textContent = number;
+            document.getElementById('profile-game-id-value').textContent = gameId;
+            document.getElementById('profile-facebook-value').textContent = facebookName;
+            document.querySelector('.user-details-profile strong').textContent = fullName === 'Not provided' ? 'Account holder' : fullName;
+            document.querySelector('.user-details-profile small').textContent = email;
+            document.querySelector('.user-details-avatar').textContent = (profile.full_name || 'U').trim().charAt(0).toUpperCase() || 'U';
+
+            if (chatEmailDisplay) {
+                chatEmailDisplay.textContent = email;
+                chatEmailDisplayBox.title = profile.email || '';
+            }
+        }
+
+        function fillProfileForm() {
+            profileCodeInput.value = profile.chat_code || '';
+            profileNameInput.value = profile.full_name || '';
+            profileEmailInput.value = profile.email || '';
+            profileNumberInput.value = profile.number || '';
+            profileGameIdInput.value = profile.game_id || '';
+            profileFacebookInput.value = profile.facebook_name || '';
+        }
+
+        function setProfileEditing(editing) {
+            if (!profileView || !profileEditForm) return;
+
+            if (editing) {
+                fillProfileForm();
+                profileEditError.textContent = '';
+                profileEditError.classList.remove('show');
+            }
+
+            profileView.hidden = editing;
+            profileEditForm.hidden = !editing;
+            profileDrawerEdit.setAttribute('aria-expanded', editing ? 'true' : 'false');
+        }
+
+        function openProfileEditor() {
+            setUserDetailsOpen(true);
+            setProfileEditing(true);
+            profileNameInput.focus();
+        }
+
+        function applyProfile(user) {
+            if (!user) return;
+
+            profile = {
+                ...profile,
+                full_name: user.full_name ?? '',
+                email: user.email ?? '',
+                number: user.number ?? '',
+                game_id: user.game_id ?? '',
+                facebook_name: user.facebook_name ?? '',
+                chat_code: user.chat_code || profile.chat_code || visitorChatCode || '',
+            };
+            updateProfileView();
+            fillProfileForm();
+        }
 
         function setUserDetailsOpen(open) {
             userDetailsLayer.classList.toggle('is-open', open);
@@ -1531,6 +1948,7 @@
             if (res.session_id) {
                 sessionId = res.session_id;
                 visitorChatCode = chatCode;
+                applyProfile(res.user);
                 visitorEmail = (res.user && res.user.email) || visitorEmail;
                 visitorName = (res.user && res.user.full_name) || name || visitorEmail;
                 localStorage.setItem('wc_session_id', sessionId);
@@ -1557,9 +1975,11 @@
             chatBackLink.style.display = 'inline-block';
         }
 
-        async function sendMessage() {
-            const text = messageInput.value.trim();
-            if (!text && !uploadFile) return;
+        async function sendMessage(questionText = null, questionId = null) {
+            const text = questionText === null
+                ? messageInput.value.trim()
+                : String(questionText).trim();
+            if (!text && !uploadFile) return false;
 
             let res;
             if (uploadFile) {
@@ -1568,6 +1988,7 @@
                 res = await apiFetch('send_message', {
                     message: text,
                     reply_to_id: replyingTo ? replyingTo.id : null,
+                    chat_question_id: questionId,
                 });
             }
 
@@ -1579,7 +2000,7 @@
                 playSound('send');
                 updateSendButton();
                 pollMessages();
-                return;
+                return true;
             }
 
             showChatError(getResponseError(res, 'The file could not be sent.'));
@@ -1587,6 +2008,91 @@
             if (isSessionNotFoundError(res)) {
                 resetToWelcomeScreen();
             }
+
+            return false;
+        }
+
+        async function loadChatQuestions() {
+            if (!sessionId) return;
+
+            const res = await apiFetch('get_questions');
+            if (!Array.isArray(res.questions)) return;
+
+            chatQuestions = res.questions.filter(question => question && question.id && question.question);
+            renderChatQuestionOptions();
+            requestAnimationFrame(() => {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+
+        function renderChatQuestionOptions() {
+            if (!chatQuestions.length) {
+                if (chatQuestionOptions) {
+                    chatQuestionOptions.remove();
+                    chatQuestionOptions = null;
+                }
+                return;
+            }
+
+            if (!chatQuestionOptions) {
+                chatQuestionOptions = document.createElement('section');
+                chatQuestionOptions.className = 'chat-question-options';
+                chatQuestionOptions.setAttribute('aria-label', 'Common chat questions');
+                messagesContainer.appendChild(chatQuestionOptions);
+            }
+
+            chatQuestionOptions.innerHTML = '';
+            const intro = document.createElement('div');
+            intro.className = 'chat-question-intro';
+            intro.textContent = 'How can we help you today?';
+            chatQuestionOptions.appendChild(intro);
+
+            chatQuestions.forEach(question => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'chat-question-option';
+                button.innerHTML = '<span></span><span class="chat-question-option-arrow" aria-hidden="true">›</span>';
+                button.firstElementChild.textContent = question.question;
+                button.addEventListener('click', async () => {
+                    if (button.disabled) return;
+                    button.disabled = true;
+                    const sent = await sendMessage(question.question, question.id);
+                    button.disabled = false;
+                    if (!sent) button.focus();
+                });
+                chatQuestionOptions.appendChild(button);
+            });
+        }
+
+        async function loadQuickQuestions() {
+            if (!sessionId) return;
+
+            const res = await apiFetch('get_quick_questions');
+            if (!Array.isArray(res.quick_questions)) return;
+
+            quickQuestions = res.quick_questions.filter(question => question && question.id && question.question);
+            renderQuickQuestionTags();
+        }
+
+        function renderQuickQuestionTags() {
+            quickQuestionTags.innerHTML = '';
+            quickQuestionTags.hidden = !sessionId || !quickQuestions.length;
+            if (quickQuestionTags.hidden) return;
+
+            quickQuestions.forEach(question => {
+                const tag = document.createElement('button');
+                tag.type = 'button';
+                tag.className = 'quick-question-tag';
+                tag.textContent = question.question;
+                tag.title = `Send: ${question.question}`;
+                tag.addEventListener('click', async () => {
+                    if (tag.disabled) return;
+                    tag.disabled = true;
+                    await sendMessage(question.question);
+                    tag.disabled = false;
+                });
+                quickQuestionTags.appendChild(tag);
+            });
         }
 
         function closeVisitorMessageMenus() {
@@ -1640,6 +2146,9 @@
             sessionId = null;
             lastMsgId = 0;
             loadedMessages = [];
+            chatQuestions = [];
+            chatQuestionOptions = null;
+            quickQuestions = [];
             isPolling = false;
             unreadWhileScrolled = 0;
 
@@ -1658,6 +2167,8 @@
             clearReply();
             closeConversationSearch();
             messagesContainer.innerHTML = '';
+            quickQuestionTags.innerHTML = '';
+            quickQuestionTags.hidden = true;
             messageInput.value = '';
             messageInput.style.height = 'auto';
             updateNewMessagePill();
@@ -1854,7 +2365,10 @@
             if (pollIntervalId) clearInterval(pollIntervalId);
             if (heartbeatIntervalId) clearInterval(heartbeatIntervalId);
 
-            pollMessages(true); // First poll
+            pollMessages(true).then(() => Promise.all([
+                loadChatQuestions(),
+                loadQuickQuestions(),
+            ])); // First poll, then show saved questions and quick tags
             pollIntervalId = setInterval(pollMessages, 3000);
             heartbeatIntervalId = setInterval(sendHeartbeat, 5000);
             
@@ -1977,6 +2491,24 @@
             return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         }
 
+        function profileInitials(name) {
+            const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+            if (!words.length) return 'U';
+            if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+            return (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase();
+        }
+
+        function messageAvatarMarkup(message) {
+            const isVisitor = message.sender === 'visitor';
+            const name = isVisitor
+                ? (profile.full_name || visitorName || visitorEmail || 'You')
+                : 'AB';
+            const initials = profileInitials(name);
+            const label = isVisitor ? 'Your profile: ' + name : 'AB Gaming Support';
+
+            return '<span class="message-avatar ' + (isVisitor ? 'visitor' : 'agent') + '" title="' + escapeAttribute(label) + '" aria-label="' + escapeAttribute(label) + '">' + escapeAttribute(initials) + '</span>';
+        }
+
         function formatDaySep(dateStr) {
             const d = new Date(dateStr);
             const today = new Date();
@@ -2089,6 +2621,13 @@
                         ? '<button class="delete-message" type="button"><span aria-hidden="true">⌫</span><span>Delete</span></button>'
                         : '';
                     row.innerHTML = `<div class="message-stack"><div class="bubble${extraClass}">${messageReplyMarkup(msg)}${content}${messageStatusMarkup(msg)}</div><div class="message-actions"><button class="reply-message-btn" type="button" title="Message actions" aria-label="Message actions" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button><div class="message-menu" hidden><button class="message-reply-action" type="button"><span aria-hidden="true">↩</span><span>Reply</span></button>${deleteAction}</div></div></div>`;
+
+                    const messageStack = row.querySelector('.message-stack');
+                    const messageLine = document.createElement('div');
+                    messageLine.className = 'message-line';
+                    messageLine.insertAdjacentHTML('afterbegin', messageAvatarMarkup(msg));
+                    messageLine.appendChild(messageStack);
+                    row.appendChild(messageLine);
 
                     const messageToggle = row.querySelector('.reply-message-btn');
                     const messageMenu = row.querySelector('.message-menu');
@@ -2246,6 +2785,54 @@
 
         userDetailsToggle.addEventListener('click', () => {
             setUserDetailsOpen(!userDetailsLayer.classList.contains('is-open'));
+        });
+        profileHeaderEdit?.addEventListener('click', openProfileEditor);
+        profileDrawerEdit?.addEventListener('click', () => {
+            if (profileEditForm.hidden) {
+                setProfileEditing(true);
+                profileNameInput.focus();
+            } else {
+                setProfileEditing(false);
+            }
+        });
+        profileEditCancel?.addEventListener('click', () => setProfileEditing(false));
+        profileEditForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!profileEmailInput.value.trim()) {
+                profileEditError.textContent = 'Email is required.';
+                profileEditError.classList.add('show');
+                profileEmailInput.focus();
+                return;
+            }
+
+            profileEditSave.disabled = true;
+            profileEditError.textContent = '';
+            profileEditError.classList.remove('show');
+
+            const res = await apiFetch('update_profile', {
+                full_name: profileNameInput.value.trim(),
+                email: profileEmailInput.value.trim(),
+                number: profileNumberInput.value.trim(),
+                game_id: profileGameIdInput.value.trim(),
+                facebook_name: profileFacebookInput.value.trim(),
+            });
+
+            profileEditSave.disabled = false;
+
+            if (!res.success) {
+                profileEditError.textContent = getResponseError(res, 'Your details could not be updated.');
+                profileEditError.classList.add('show');
+                return;
+            }
+
+            applyProfile(res.user);
+            visitorEmail = profile.email || visitorEmail;
+            visitorName = profile.full_name || visitorName || visitorEmail;
+            if (visitorEmail) localStorage.setItem('wc_visitor_email', visitorEmail);
+            localStorage.setItem('wc_visitor_name', visitorName || '');
+            setProfileEditing(false);
+            showChatError('Your details were updated.');
         });
         userDetailsClose.addEventListener('click', () => setUserDetailsOpen(false));
         userDetailsBackdrop.addEventListener('click', () => setUserDetailsOpen(false));

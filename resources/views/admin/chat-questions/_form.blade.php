@@ -1,0 +1,78 @@
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div>
+                    <h3 class="card-title mb-1">{{ $heading }}</h3>
+                    <p class="text-muted mb-0">Configure the question and its optional automatic reply.</p>
+                </div>
+                <a href="{{ route('admin.chat-questions.index') }}" class="btn btn-secondary btn-sm">Back to Questions</a>
+            </div>
+            <div class="card-body">
+                <form action="{{ $formAction }}" method="POST" id="chat-question-form">
+                    @csrf
+                    @if ($formMethod !== 'POST')
+                        @method($formMethod)
+                    @endif
+
+                    <div class="form-group">
+                        <label for="question">Chat question <span class="text-danger">*</span></label>
+                        <input type="text" id="question" name="question"
+                            value="{{ old('question', $chatQuestion->question) }}"
+                            class="form-control @error('question') is-invalid @enderror"
+                            maxlength="500" required>
+                        @error('question') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label for="sort_order">Display order</label>
+                            <input type="number" id="sort_order" name="sort_order" min="0" max="9999"
+                                value="{{ old('sort_order', $chatQuestion->sort_order ?? 0) }}"
+                                class="form-control @error('sort_order') is-invalid @enderror">
+                            @error('sort_order') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="form-group col-md-8 d-flex align-items-center pt-3">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" id="auto_reply_enabled" name="auto_reply_enabled" value="1"
+                                    class="custom-control-input"
+                                    {{ old('auto_reply_enabled', $chatQuestion->auto_reply_enabled) ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="auto_reply_enabled">Enable automatic reply</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="auto-reply-message-group">
+                        <label for="auto_reply_message">Automatic reply message</label>
+                        <textarea id="auto_reply_message" name="auto_reply_message" rows="5" maxlength="5000"
+                            class="form-control @error('auto_reply_message') is-invalid @enderror"
+                            placeholder="Enter the reply that belongs to this question...">{{ old('auto_reply_message', $chatQuestion->auto_reply_message) }}</textarea>
+                        <small class="form-text text-muted">Required when automatic reply is enabled.</small>
+                        @error('auto_reply_message') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <button type="submit" class="btn btn-success">{{ $submitLabel }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (function () {
+        var checkbox = document.getElementById('auto_reply_enabled');
+        var group = document.getElementById('auto-reply-message-group');
+        var message = document.getElementById('auto_reply_message');
+
+        function updateReplyState() {
+            var enabled = checkbox && checkbox.checked;
+            if (group) group.classList.toggle('d-none', !enabled);
+            if (message) message.required = Boolean(enabled);
+        }
+
+        if (checkbox) {
+            checkbox.addEventListener('change', updateReplyState);
+            updateReplyState();
+        }
+    })();
+</script>

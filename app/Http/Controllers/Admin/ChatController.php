@@ -98,6 +98,22 @@ class ChatController extends Controller
         return response()->json(['sessions' => $query->get()]);
     }
 
+    public function quickQuestions(): JsonResponse
+    {
+        if (!Schema::hasTable('chat_quick_questions')) {
+            return response()->json(['quick_questions' => []]);
+        }
+
+        $quickQuestions = DB::table('chat_quick_questions')
+            ->select(['id', 'question'])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json(['quick_questions' => $quickQuestions]);
+    }
+
     public function pushConfig(): JsonResponse
     {
         return response()->json([
