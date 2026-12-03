@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Services\ChatQuestionOptionService;
 use App\Services\ChatPushService;
 
 class ChatController extends Controller
@@ -98,20 +99,11 @@ class ChatController extends Controller
         return response()->json(['sessions' => $query->get()]);
     }
 
-    public function quickQuestions(): JsonResponse
+    public function quickQuestions(ChatQuestionOptionService $questionOptions): JsonResponse
     {
-        if (!Schema::hasTable('chat_quick_questions')) {
-            return response()->json(['quick_questions' => []]);
-        }
-
-        $quickQuestions = DB::table('chat_quick_questions')
-            ->select(['id', 'question'])
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        return response()->json(['quick_questions' => $quickQuestions]);
+        return response()->json([
+            'quick_questions' => $questionOptions->quickQuestions(false, 'admin'),
+        ]);
     }
 
     public function pushConfig(): JsonResponse
@@ -187,11 +179,41 @@ class ChatController extends Controller
         $validated = $request->validate([
             'message' => ['nullable', 'string', 'max:5000'],
             'reply_to_id' => ['nullable', 'integer'],
+            'chat_question_id' => ['nullable', 'integer'],
+            'quick_question_id' => ['nullable', 'integer'],
             'file' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,gif,webp,avif,bmp,heic,heif,tif,tiff,pdf,doc,docx,xls,xlsx,csv,txt,zip'],
         ]);
 
         $messageText = trim((string) ($validated['message'] ?? ''));
         $replyToId = isset($validated['reply_to_id']) ? (int) $validated['reply_to_id'] : null;
+        $chatQuestionId = isset($validated['chat_question_id']) ? (int) $validated['chat_question_id'] : null;
+        $quickQuestionId = isset($validated['quick_question_id']) ? (int) $validated['quick_question_id'] : null;
+        $optionImagePath = null;
+
+        if ($chatQuestionId !== null && Schema::hasTable('chat_questions')) {
+            $query = DB::table('chat_questions')->where('id', $chatQuestionId);
+            if (Schema::hasColumn('chat_questions', 'display_scope')) {
+                $query->whereIn('display_scope', ['admin', 'both']);
+            }
+            $chatQuestion = $query->first();
+            if ($chatQuestion && trim((string) $chatQuestion->question) === $messageText) {
+                $optionImagePath = $this->optionImagePath($chatQuestion->image_path ?? null);
+            }
+        }
+
+        if (!$optionImagePath && $quickQuestionId !== null && Schema::hasTable('chat_quick_questions')) {
+            $query = DB::table('chat_quick_questions')
+                ->where('id', $quickQuestionId)
+                ->where('is_active', true);
+            if (Schema::hasColumn('chat_quick_questions', 'display_scope')) {
+                $query->whereIn('display_scope', ['admin', 'both']);
+            }
+            $quickQuestion = $query->first();
+            if ($quickQuestion && trim((string) $quickQuestion->question) === $messageText) {
+                $optionImagePath = $this->optionImagePath($quickQuestion->image_path ?? null);
+            }
+        }
+
         if ($replyToId !== null && !DB::table('chat_messages')
             ->where('id', $replyToId)
             ->where('session_id', $session->session_id)
@@ -207,10 +229,15 @@ class ChatController extends Controller
             : ($this->visitorIsOnline($session) ? 'delivered' : 'sent');
 
         $messageData = [
-            'message_type' => 'text',
+            'message_type' => $optionImagePath ? 'image' : 'text',
             'message' => $messageText !== '' ? $messageText : null,
             'reply_to_id' => $replyToId,
         ];
+
+        if ($optionImagePath) {
+            $messageData['file_path'] = $optionImagePath;
+            $messageData['file_name'] = basename($optionImagePath);
+        }
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -642,5 +669,15 @@ class ChatController extends Controller
             'user_id' => optional($user)->id,
             'user_name' => optional($user)->name ?: null,
         ];
+    }
+
+    private function optionImagePath(?string $imagePath): ?string
+    {
+        $imagePath = ltrim(trim((string) $imagePath), '/');
+        if (strpos($imagePath, 'uploads/chat_questions/') !== 0) {
+            return null;
+        }
+
+        return is_file(public_path($imagePath)) ? $imagePath : null;
     }
 }

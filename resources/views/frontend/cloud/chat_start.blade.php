@@ -1380,6 +1380,10 @@
             transition: background .2s, color .2s, transform .1s, opacity .2s;
         }
 
+        .chat-question-option-copy { display: flex; min-width: 0; align-items: center; gap: 10px; }
+        .chat-question-option-image { width: 38px; height: 38px; flex: 0 0 38px; object-fit: cover; border-radius: 10px; }
+        .chat-question-option-label { overflow-wrap: anywhere; }
+
         .chat-question-option:hover {
             color: #fff;
             background: var(--ios-purple);
@@ -1407,8 +1411,12 @@
         .quick-question-tags[hidden] { display: none; }
 
         .quick-question-tag {
+            display: inline-flex;
             flex: 0 0 auto;
-            padding: 7px 11px;
+            align-items: center;
+            gap: 6px;
+            min-height: 42px;
+            padding: 5px 12px 5px 7px;
             border: 1px solid #c7d2fe;
             border-radius: 999px;
             color: #4f46e5;
@@ -1423,6 +1431,7 @@
 
         .quick-question-tag:hover { border-color: var(--ios-blue); color: #fff; background: var(--ios-blue); }
         .quick-question-tag:disabled { cursor: wait; opacity: .55; }
+        .quick-question-tag-image { width: 30px; height: 30px; flex: 0 0 30px; object-fit: cover; border: 1px solid rgba(79,70,229,.18); border-radius: 8px; background: #fff; }
 
         [data-theme="dark"] .quick-question-tags { border-color: var(--ios-border); background: rgba(15,22,48,.94); }
         [data-theme="dark"] .quick-question-tag { border-color: #3b4b90; color: #c7d2fe; background: #1b2450; }
@@ -1975,7 +1984,7 @@
             chatBackLink.style.display = 'inline-block';
         }
 
-        async function sendMessage(questionText = null, questionId = null) {
+        async function sendMessage(questionText = null, questionId = null, quickQuestionId = null) {
             const text = questionText === null
                 ? messageInput.value.trim()
                 : String(questionText).trim();
@@ -1989,6 +1998,7 @@
                     message: text,
                     reply_to_id: replyingTo ? replyingTo.id : null,
                     chat_question_id: questionId,
+                    quick_question_id: quickQuestionId,
                 });
             }
 
@@ -2051,8 +2061,25 @@
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'chat-question-option';
-                button.innerHTML = '<span></span><span class="chat-question-option-arrow" aria-hidden="true">›</span>';
-                button.firstElementChild.textContent = question.question;
+                const copy = document.createElement('span');
+                copy.className = 'chat-question-option-copy';
+                if (question.image_url) {
+                    const image = document.createElement('img');
+                    image.className = 'chat-question-option-image';
+                    image.src = question.image_url;
+                    image.alt = '';
+                    image.loading = 'lazy';
+                    copy.appendChild(image);
+                }
+                const label = document.createElement('span');
+                label.className = 'chat-question-option-label';
+                label.textContent = question.question;
+                copy.appendChild(label);
+                const arrow = document.createElement('span');
+                arrow.className = 'chat-question-option-arrow';
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.textContent = '›';
+                button.append(copy, arrow);
                 button.addEventListener('click', async () => {
                     if (button.disabled) return;
                     button.disabled = true;
@@ -2083,12 +2110,26 @@
                 const tag = document.createElement('button');
                 tag.type = 'button';
                 tag.className = 'quick-question-tag';
-                tag.textContent = question.question;
+                if (question.image_url) {
+                    const image = document.createElement('img');
+                    image.className = 'quick-question-tag-image';
+                    image.src = question.image_url;
+                    image.alt = '';
+                    image.loading = 'lazy';
+                    tag.appendChild(image);
+                }
+                const label = document.createElement('span');
+                label.textContent = question.question;
+                tag.appendChild(label);
                 tag.title = `Send: ${question.question}`;
                 tag.addEventListener('click', async () => {
                     if (tag.disabled) return;
                     tag.disabled = true;
-                    await sendMessage(question.question);
+                    await sendMessage(
+                        question.question,
+                        question.chat_question_id || null,
+                        question.source === 'quick_question' ? question.id : null
+                    );
                     tag.disabled = false;
                 });
                 quickQuestionTags.appendChild(tag);
@@ -2365,10 +2406,7 @@
             if (pollIntervalId) clearInterval(pollIntervalId);
             if (heartbeatIntervalId) clearInterval(heartbeatIntervalId);
 
-            pollMessages(true).then(() => Promise.all([
-                loadChatQuestions(),
-                loadQuickQuestions(),
-            ])); // First poll, then show saved questions and quick tags
+            pollMessages(true).then(() => loadQuickQuestions()); // First poll, then show saved badge options
             pollIntervalId = setInterval(pollMessages, 3000);
             heartbeatIntervalId = setInterval(sendHeartbeat, 5000);
             

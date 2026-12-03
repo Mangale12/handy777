@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use App\Services\ChatPushService;
+use App\Services\ChatQuestionOptionService;
 
 class ChatController extends Controller
 {
@@ -141,35 +142,18 @@ class ChatController extends Controller
     {
         $this->visitorSession($request);
 
-        if (!Schema::hasTable('chat_questions')) {
-            return response()->json(['questions' => []]);
-        }
-
-        $questions = DB::table('chat_questions')
-            ->select(['id', 'question'])
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        return response()->json(['questions' => $questions]);
+        return response()->json([
+            'questions' => app(ChatQuestionOptionService::class)->questions('player'),
+        ]);
     }
 
     private function getQuickQuestions(Request $request): JsonResponse
     {
         $this->visitorSession($request);
 
-        if (!Schema::hasTable('chat_quick_questions')) {
-            return response()->json(['quick_questions' => []]);
-        }
-
-        $quickQuestions = DB::table('chat_quick_questions')
-            ->select(['id', 'question'])
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        return response()->json(['quick_questions' => $quickQuestions]);
+        return response()->json([
+            'quick_questions' => app(ChatQuestionOptionService::class)->quickQuestions(false, 'player'),
+        ]);
     }
 
     private function updateProfile(Request $request): JsonResponse
@@ -288,21 +272,46 @@ class ChatController extends Controller
             'message' => ['nullable', 'string', 'max:5000'],
             'reply_to_id' => ['nullable', 'integer'],
             'chat_question_id' => ['nullable', 'integer'],
+            'quick_question_id' => ['nullable', 'integer'],
         ]);
         $messageText = trim((string) ($data['message'] ?? ''));
         $replyToId = isset($data['reply_to_id']) ? (int) $data['reply_to_id'] : null;
         $chatQuestionId = isset($data['chat_question_id']) ? (int) $data['chat_question_id'] : null;
+        $quickQuestionId = isset($data['quick_question_id']) ? (int) $data['quick_question_id'] : null;
         $chatQuestion = null;
+        $optionImagePath = null;
 
         if ($chatQuestionId !== null && Schema::hasTable('chat_questions')) {
-            $chatQuestion = DB::table('chat_questions')
-                ->where('id', $chatQuestionId)
-                ->first();
+            $chatQuestionQuery = DB::table('chat_questions')
+                ->where('id', $chatQuestionId);
+
+            if (Schema::hasColumn('chat_questions', 'display_scope')) {
+                $chatQuestionQuery->whereIn('display_scope', ['player', 'both']);
+            }
+
+            $chatQuestion = $chatQuestionQuery->first();
 
             // Only attach an automatic reply when the message really came
             // from the corresponding saved option.
             if (!$chatQuestion || trim((string) $chatQuestion->question) !== $messageText) {
                 $chatQuestion = null;
+            } else {
+                $optionImagePath = $this->optionImagePath($chatQuestion->image_path ?? null);
+            }
+        }
+
+        if (!$chatQuestion && $quickQuestionId !== null && Schema::hasTable('chat_quick_questions')) {
+            $quickQuestionQuery = DB::table('chat_quick_questions')
+                ->where('id', $quickQuestionId)
+                ->where('is_active', true);
+
+            if (Schema::hasColumn('chat_quick_questions', 'display_scope')) {
+                $quickQuestionQuery->whereIn('display_scope', ['player', 'both']);
+            }
+
+            $quickQuestion = $quickQuestionQuery->first();
+            if ($quickQuestion && trim((string) $quickQuestion->question) === $messageText) {
+                $optionImagePath = $this->optionImagePath($quickQuestion->image_path ?? null);
             }
         }
 
@@ -320,10 +329,15 @@ class ChatController extends Controller
         }
 
         $message = [
-            'message_type' => 'text',
+            'message_type' => $optionImagePath ? 'image' : 'text',
             'message' => $messageText !== '' ? $messageText : null,
             'reply_to_id' => $replyToId,
         ];
+
+        if ($optionImagePath) {
+            $message['file_path'] = $optionImagePath;
+            $message['file_name'] = basename($optionImagePath);
+        }
 
         if ($file) {
             $fileField = $request->hasFile('file') ? 'file' : 'image';
@@ -800,6 +814,16 @@ class ChatController extends Controller
             'image/bmp',
             'image/x-ms-bmp',
         ], true);
+    }
+
+    private function optionImagePath(?string $imagePath): ?string
+    {
+        $imagePath = ltrim(trim((string) $imagePath), '/');
+        if (strpos($imagePath, 'uploads/chat_questions/') !== 0) {
+            return null;
+        }
+
+        return is_file(public_path($imagePath)) ? $imagePath : null;
     }
 
     private function adminIsOnline(): bool

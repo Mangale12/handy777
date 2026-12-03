@@ -375,12 +375,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/chat-emails/{chatEmail}', [ChatEmailController::class, 'update'])->name('admin.chat-emails.update');
     Route::post('/admin/chat-emails/{chatEmail}/send-code', [ChatEmailController::class, 'sendCode'])->name('admin.chat-emails.send-code');
     Route::delete('/admin/chat-emails/{chatEmail}', [ChatEmailController::class, 'destroy'])->name('admin.chat-emails.destroy');
-    Route::get('/admin/chat-questions', [ChatQuestionController::class, 'index'])->name('admin.chat-questions.index');
-    Route::get('/admin/chat-questions/create', [ChatQuestionController::class, 'create'])->name('admin.chat-questions.create');
-    Route::post('/admin/chat-questions', [ChatQuestionController::class, 'store'])->name('admin.chat-questions.store');
-    Route::get('/admin/chat-questions/{chatQuestion}/edit', [ChatQuestionController::class, 'edit'])->name('admin.chat-questions.edit');
-    Route::put('/admin/chat-questions/{chatQuestion}', [ChatQuestionController::class, 'update'])->name('admin.chat-questions.update');
-    Route::delete('/admin/chat-questions/{chatQuestion}', [ChatQuestionController::class, 'destroy'])->name('admin.chat-questions.destroy');
+    Route::get('/admin/chat-quick-questions/chat/create', [ChatQuestionController::class, 'create'])->name('admin.chat-quick-questions.chat.create');
+    Route::post('/admin/chat-quick-questions/chat', [ChatQuestionController::class, 'store'])->name('admin.chat-quick-questions.chat.store');
+    Route::get('/admin/chat-quick-questions/chat/{chatQuestion}/edit', [ChatQuestionController::class, 'edit'])->name('admin.chat-quick-questions.chat.edit');
+    Route::put('/admin/chat-quick-questions/chat/{chatQuestion}', [ChatQuestionController::class, 'update'])->name('admin.chat-quick-questions.chat.update');
+    Route::delete('/admin/chat-quick-questions/chat/{chatQuestion}', [ChatQuestionController::class, 'destroy'])->name('admin.chat-quick-questions.chat.destroy');
     Route::get('/admin/chat-quick-questions', [ChatQuickQuestionController::class, 'index'])->name('admin.chat-quick-questions.index');
     Route::get('/admin/chat-quick-questions/create', [ChatQuickQuestionController::class, 'create'])->name('admin.chat-quick-questions.create');
     Route::post('/admin/chat-quick-questions', [ChatQuickQuestionController::class, 'store'])->name('admin.chat-quick-questions.store');

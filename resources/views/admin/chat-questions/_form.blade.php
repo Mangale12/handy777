@@ -4,12 +4,12 @@
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="card-title mb-1">{{ $heading }}</h3>
-                    <p class="text-muted mb-0">Configure the question and its optional automatic reply.</p>
+                    <p class="text-muted mb-0">Configure the player option, quick badge, image, and optional automatic reply.</p>
                 </div>
-                <a href="{{ route('admin.chat-questions.index') }}" class="btn btn-secondary btn-sm">Back to Questions</a>
+                <a href="{{ route('admin.chat-quick-questions.index') }}" class="btn btn-secondary btn-sm">Back to Chat Options</a>
             </div>
             <div class="card-body">
-                <form action="{{ $formAction }}" method="POST" id="chat-question-form">
+                <form action="{{ $formAction }}" method="POST" id="chat-question-form" enctype="multipart/form-data">
                     @csrf
                     @if ($formMethod !== 'POST')
                         @method($formMethod)
@@ -22,6 +22,37 @@
                             class="form-control @error('question') is-invalid @enderror"
                             maxlength="500" required>
                         @error('question') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image">Question image</label>
+                        <input type="file" id="image" name="image"
+                            accept="image/*,.avif,.bmp,.heic,.heif,.tif,.tiff"
+                            class="form-control-file @error('image') is-invalid @enderror">
+                        <small class="form-text text-muted">Optional. Image files up to 5 MB.</small>
+                        @if ($chatQuestion->image_path)
+                            <div class="current-question-image">
+                                <img src="{{ asset('public/' . ltrim($chatQuestion->image_path, '/')) }}" alt="Current question image">
+                                <label class="custom-control custom-checkbox">
+                                    <input type="checkbox" name="remove_image" value="1" class="custom-control-input">
+                                    <span class="custom-control-label">Remove current image</span>
+                                </label>
+                            </div>
+                        @endif
+                        @error('image') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_scope">Show option on <span class="text-danger">*</span></label>
+                        <select id="display_scope" name="display_scope"
+                            class="form-control @error('display_scope') is-invalid @enderror" required>
+                            @php($displayScope = old('display_scope', $chatQuestion->display_scope ?? 'both'))
+                            <option value="player" {{ $displayScope === 'player' ? 'selected' : '' }}>Player chat only</option>
+                            <option value="admin" {{ $displayScope === 'admin' ? 'selected' : '' }}>Admin chat only</option>
+                            <option value="both" {{ $displayScope === 'both' ? 'selected' : '' }}>Player and admin chat</option>
+                        </select>
+                        <small class="form-text text-muted">The player uses a question card; the admin uses a compact badge.</small>
+                        @error('display_scope') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="form-row">
@@ -76,3 +107,8 @@
         }
     })();
 </script>
+
+<style>
+    .current-question-image { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+    .current-question-image img { width: 72px; height: 72px; object-fit: cover; border: 1px solid #dbe3ef; border-radius: 10px; }
+</style>

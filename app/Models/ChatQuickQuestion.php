@@ -11,8 +11,10 @@ class ChatQuickQuestion extends Model
 
     protected $fillable = [
         'question',
+        'image_path',
         'sort_order',
         'is_active',
+        'display_scope',
     ];
 
     protected $casts = [

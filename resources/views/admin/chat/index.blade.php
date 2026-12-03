@@ -428,9 +428,12 @@
         .attachment-preview button:hover { color: #b42318; background: #fee2e2; }
         .quick-question-tags { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 8px 22px 9px; border-top: 1px solid var(--line); background: #fbfcfe; scrollbar-width: thin; }
         .quick-question-tags[hidden] { display: none; }
-        .quick-question-tag { flex: 0 0 auto; padding: 7px 11px; border: 1px solid #c7d2fe; border-radius: 999px; color: #4f46e5; background: #eef2ff; font-size: 12px; font-weight: 650; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+        .quick-question-tag { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 42px; padding: 5px 12px 5px 7px; border: 1px solid #c7d2fe; border-radius: 999px; color: #4f46e5; background: #eef2ff; font-size: 12px; font-weight: 650; line-height: 1.2; white-space: nowrap; cursor: pointer; }
         .quick-question-tag:hover { border-color: var(--blue); color: #fff; background: var(--blue); }
         .quick-question-tag:disabled { cursor: wait; opacity: .55; }
+        .quick-question-tag-image { width: 30px; height: 30px; flex: 0 0 30px; object-fit: cover; border: 1px solid rgba(79,70,229,.18); border-radius: 8px; background: #fff; }
+        .quick-question-empty { flex: 0 0 auto; color: #64748b; font-size: 12px; }
+        .quick-question-empty a { margin-left: 5px; color: var(--blue); font-weight: 750; text-decoration: underline; }
         .send { color: #fff; background: var(--blue); }
         .send:disabled { cursor: not-allowed; opacity: .45; }
         .error { display: none; padding: 8px 22px; color: #b42318; background: #fff1f0; font-size: 12px; }
@@ -644,13 +647,9 @@
                                 <svg fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
                             </button>
                             <div id="chat-more-menu" class="chat-more-menu" hidden>
-                                <a href="{{ route('admin.chat-questions.index') }}">
-                                    <i class="fa fa-question-circle" aria-hidden="true"></i>
-                                    <span>Chat Questions</span>
-                                </a>
                                 <a href="{{ route('admin.chat-quick-questions.index') }}">
                                     <i class="fa fa-tags" aria-hidden="true"></i>
-                                    <span>Quick Questions</span>
+                                    <span>Chat Options</span>
                                 </a>
                             </div>
                         </div>
@@ -812,6 +811,7 @@
         messages: @json(route('admin.chat.messages', ['sessionId' => '__SESSION__'])),
         store: @json(route('admin.chat.messages.store', ['sessionId' => '__SESSION__'])),
         quickQuestions: @json(route('admin.chat.quick-questions')),
+        quickQuestionCreate: @json(route('admin.chat-quick-questions.create')),
         messageDelete: @json(route('admin.chat.message.destroy', ['sessionId' => '__SESSION__', 'messageId' => '__MESSAGE__'])),
         block: @json(route('admin.chat.block', ['sessionId' => '__SESSION__'])),
         close: @json(route('admin.chat.close', ['sessionId' => '__SESSION__'])),
@@ -1219,19 +1219,41 @@
 
     function renderQuickQuestionTags() {
         quickQuestionTags.innerHTML = '';
-        quickQuestionTags.hidden = !state.activeId || !state.quickQuestions.length;
+        quickQuestionTags.hidden = !state.activeId;
         if (quickQuestionTags.hidden) return;
+
+        if (!state.quickQuestions.length) {
+            const empty = document.createElement('span');
+            empty.className = 'quick-question-empty';
+            empty.textContent = 'No quick options yet.';
+            const addLink = document.createElement('a');
+            addLink.href = urls.quickQuestionCreate;
+            addLink.textContent = 'Add option';
+            empty.appendChild(addLink);
+            quickQuestionTags.appendChild(empty);
+            return;
+        }
 
         state.quickQuestions.forEach(quickQuestion => {
             const tag = document.createElement('button');
             tag.type = 'button';
             tag.className = 'quick-question-tag';
-            tag.textContent = quickQuestion.question;
+            if (quickQuestion.image_url) {
+                const image = document.createElement('img');
+                image.className = 'quick-question-tag-image';
+                image.src = quickQuestion.image_url;
+                image.alt = '';
+                image.loading = 'lazy';
+                tag.appendChild(image);
+            }
+            const label = document.createElement('span');
+            label.textContent = quickQuestion.question;
+            tag.appendChild(label);
             tag.title = `Send: ${quickQuestion.question}`;
             tag.addEventListener('click', async () => {
                 if (tag.disabled || sessionFor()?.status === 'closed') return;
                 tag.disabled = true;
-                await sendMessage(quickQuestion.question);
+                await sendMessage(quickQuestion.question, quickQuestion);
                 tag.disabled = false;
                 updateQuickQuestionTagsState();
             });
@@ -1241,12 +1263,12 @@
     }
 
     function updateQuickQuestionTagsState() {
-        if (state.activeId && state.quickQuestions.length && !quickQuestionTags.children.length) {
+        if (state.activeId && !quickQuestionTags.children.length) {
             renderQuickQuestionTags();
             return;
         }
         const closed = !state.activeId || sessionFor()?.status === 'closed';
-        quickQuestionTags.hidden = !state.activeId || !state.quickQuestions.length;
+        quickQuestionTags.hidden = !state.activeId;
         quickQuestionTags.querySelectorAll('.quick-question-tag').forEach(tag => {
             tag.disabled = closed;
         });
@@ -1752,7 +1774,7 @@
         finally { state.loading = false; }
     }
 
-    async function sendMessage(messageOverride = null) {
+    async function sendMessage(messageOverride = null, option = null) {
         const quickMessage = messageOverride !== null;
         const message = quickMessage ? String(messageOverride).trim() : input.value.trim();
         const file = quickMessage ? null : state.pendingFile;
@@ -1764,6 +1786,8 @@
             if (message) body.append('message', message);
             if (file) body.append('file', file, file.name);
             if (state.replyingTo) body.append('reply_to_id', state.replyingTo.id);
+            if (option?.source === 'chat_question') body.append('chat_question_id', option.id);
+            if (option?.source === 'quick_question') body.append('quick_question_id', option.id);
 
             const response = await fetch(urls.store.replace('__SESSION__', encodeURIComponent(state.activeId)), {
                 method: 'POST',

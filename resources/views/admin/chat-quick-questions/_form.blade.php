@@ -4,12 +4,12 @@
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="card-title mb-1">{{ $heading }}</h3>
-                    <p class="text-muted mb-0">This text will appear as a small tag above the chat composer.</p>
+                    <p class="text-muted mb-0">Choose the audience for this option. Each side uses its own chat layout.</p>
                 </div>
                 <a href="{{ route('admin.chat-quick-questions.index') }}" class="btn btn-secondary btn-sm">Back to Quick Questions</a>
             </div>
             <div class="card-body">
-                <form action="{{ $formAction }}" method="POST">
+                <form action="{{ $formAction }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @if ($formMethod !== 'POST')
                         @method($formMethod)
@@ -22,6 +22,37 @@
                             class="form-control @error('question') is-invalid @enderror"
                             maxlength="255" required>
                         @error('question') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image">Badge image</label>
+                        <input type="file" id="image" name="image"
+                            accept="image/*,.avif,.bmp,.heic,.heif,.tif,.tiff"
+                            class="form-control-file @error('image') is-invalid @enderror">
+                        <small class="form-text text-muted">Optional. Image files up to 5 MB.</small>
+                        @if ($quickQuestion->image_path)
+                            <div class="current-quick-image">
+                                <img src="{{ asset('public/' . ltrim($quickQuestion->image_path, '/')) }}" alt="Current badge image">
+                                <label class="custom-control custom-checkbox">
+                                    <input type="checkbox" name="remove_image" value="1" class="custom-control-input">
+                                    <span class="custom-control-label">Remove current image</span>
+                                </label>
+                            </div>
+                        @endif
+                        @error('image') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_scope">Show option on <span class="text-danger">*</span></label>
+                        <select id="display_scope" name="display_scope"
+                            class="form-control @error('display_scope') is-invalid @enderror" required>
+                            @php($displayScope = old('display_scope', $quickQuestion->display_scope ?? 'both'))
+                            <option value="player" {{ $displayScope === 'player' ? 'selected' : '' }}>Player chat only</option>
+                            <option value="admin" {{ $displayScope === 'admin' ? 'selected' : '' }}>Admin chat only</option>
+                            <option value="both" {{ $displayScope === 'both' ? 'selected' : '' }}>Player and admin chat</option>
+                        </select>
+                        <small class="form-text text-muted">The player and admin use different layouts for the same option.</small>
+                        @error('display_scope') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="form-row">
@@ -48,3 +79,8 @@
         </div>
     </div>
 </section>
+
+<style>
+    .current-quick-image { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+    .current-quick-image img { width: 72px; height: 72px; object-fit: cover; border: 1px solid #dbe3ef; border-radius: 10px; }
+</style>

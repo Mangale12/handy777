@@ -4,9 +4,10 @@
 
 @section('content')
     @include('admin.chat-quick-questions._form', [
-        'formAction' => route('admin.chat-quick-questions.update', $chatQuickQuestion),
+        'formAction' => route('admin.chat-quick-questions.update', $quickQuestion),
         'formMethod' => 'PUT',
         'heading' => 'Edit Quick Question',
         'submitLabel' => 'Update',
+        'quickQuestion' => $quickQuestion,
     ])
 @endsection
