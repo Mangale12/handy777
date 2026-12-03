@@ -63,7 +63,7 @@
                                 class="form-control @error('sort_order') is-invalid @enderror">
                             @error('sort_order') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-                        <div class="form-group col-md-8 d-flex align-items-center pt-3">
+                        <div class="form-group col-md-4 d-flex align-items-center pt-3">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" id="is_active" name="is_active" value="1"
                                     class="custom-control-input"
@@ -71,6 +71,23 @@
                                 <label class="custom-control-label" for="is_active">Show this tag in chat</label>
                             </div>
                         </div>
+                        <div class="form-group col-md-4 d-flex align-items-center pt-3">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" id="auto_reply_enabled" name="auto_reply_enabled" value="1"
+                                    class="custom-control-input"
+                                    {{ old('auto_reply_enabled', $quickQuestion->auto_reply_enabled ?? false) ? 'checked' : '' }}>
+                                <label class="custom-control-label" for="auto_reply_enabled">Enable automatic reply</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="auto-reply-message-group">
+                        <label for="auto_reply_message">Automatic reply / answer</label>
+                        <textarea id="auto_reply_message" name="auto_reply_message" rows="5" maxlength="5000"
+                            class="form-control @error('auto_reply_message') is-invalid @enderror"
+                            placeholder="Enter the answer the player should receive...">{{ old('auto_reply_message', $quickQuestion->auto_reply_message) }}</textarea>
+                        <small class="form-text text-muted">This answer is sent only when the player selects this option. Admin clicks never trigger it.</small>
+                        @error('auto_reply_message') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <button type="submit" class="btn btn-success">{{ $submitLabel }}</button>
@@ -84,3 +101,22 @@
     .current-quick-image { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
     .current-quick-image img { width: 72px; height: 72px; object-fit: cover; border: 1px solid #dbe3ef; border-radius: 10px; }
 </style>
+
+<script>
+    (function () {
+        var checkbox = document.getElementById('auto_reply_enabled');
+        var group = document.getElementById('auto-reply-message-group');
+        var message = document.getElementById('auto_reply_message');
+
+        function updateReplyState() {
+            var enabled = checkbox && checkbox.checked;
+            if (group) group.classList.toggle('d-none', !enabled);
+            if (message) message.required = Boolean(enabled);
+        }
+
+        if (checkbox) {
+            checkbox.addEventListener('change', updateReplyState);
+            updateReplyState();
+        }
+    })();
+</script>

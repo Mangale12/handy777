@@ -15,10 +15,13 @@ class ChatQuickQuestion extends Model
         'sort_order',
         'is_active',
         'display_scope',
+        'auto_reply_enabled',
+        'auto_reply_message',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
         'is_active' => 'boolean',
+        'auto_reply_enabled' => 'boolean',
     ];
 }

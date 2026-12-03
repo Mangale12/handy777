@@ -25,6 +25,7 @@ class ChatQuickQuestionController extends Controller
                 'sort_order' => 0,
                 'is_active' => true,
                 'display_scope' => 'both',
+                'auto_reply_enabled' => false,
             ]),
         ]);
     }
@@ -74,6 +75,7 @@ class ChatQuickQuestionController extends Controller
 
     private function validated(Request $request, ?ChatQuickQuestion $chatQuickQuestion = null): array
     {
+        $autoReplyEnabled = $request->boolean('auto_reply_enabled');
         $data = $request->validate([
             'question' => ['required', 'string', 'max:255'],
             'image' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,gif,webp,avif,bmp,heic,heif,tif,tiff'],
@@ -81,6 +83,8 @@ class ChatQuickQuestionController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
             'display_scope' => ['required', 'string', 'in:player,admin,both'],
+            'auto_reply_enabled' => ['nullable', 'boolean'],
+            'auto_reply_message' => [$autoReplyEnabled ? 'required' : 'nullable', 'string', 'max:5000'],
         ]);
 
         $validated = [
@@ -88,6 +92,10 @@ class ChatQuickQuestionController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? 0),
             'is_active' => $request->boolean('is_active'),
             'display_scope' => $data['display_scope'],
+            'auto_reply_enabled' => $autoReplyEnabled,
+            'auto_reply_message' => $autoReplyEnabled
+                ? trim((string) ($data['auto_reply_message'] ?? ''))
+                : null,
         ];
 
         if ($request->hasFile('image')) {

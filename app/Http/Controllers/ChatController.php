@@ -279,6 +279,7 @@ class ChatController extends Controller
         $chatQuestionId = isset($data['chat_question_id']) ? (int) $data['chat_question_id'] : null;
         $quickQuestionId = isset($data['quick_question_id']) ? (int) $data['quick_question_id'] : null;
         $chatQuestion = null;
+        $quickQuestion = null;
         $optionImagePath = null;
 
         if ($chatQuestionId !== null && Schema::hasTable('chat_questions')) {
@@ -393,8 +394,9 @@ class ChatController extends Controller
             ]);
 
         $autoReply = '';
-        if ($chatQuestion && (bool) $chatQuestion->auto_reply_enabled) {
-            $autoReply = trim((string) ($chatQuestion->auto_reply_message ?? ''));
+        $replyOption = $chatQuestion ?: $quickQuestion;
+        if ($replyOption && (bool) ($replyOption->auto_reply_enabled ?? false)) {
+            $autoReply = trim((string) ($replyOption->auto_reply_message ?? ''));
 
             if ($autoReply !== '') {
                 DB::table('chat_messages')->insert([
