@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Response;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cookie;
 // use App\Mail\UserNoticMail;
 use App\Mail\UserNoticMail as UserNoticMail;
 use App\Mail\NoticeUserMail as NoticeUserMail;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\Schema;
 
 class FormController extends Controller
 {
+    private const CHAT_REMEMBER_COOKIE = 'chat_remember';
+
     public function __construct() {
         // $this->middleware('auth', ['except' => [
         //     'store','checkCaptcha','go','unsubStore',
@@ -70,17 +73,37 @@ class FormController extends Controller
         $chatCode = optional($user ? $this->chatEmailForEmail($user->email) : null)->chat_code
             ?: session('chat_code', '');
 
+        // Restore the chat account after the normal Laravel session expires or
+        // the browser is reopened. The cookie is encrypted by the web
+        // middleware and is removed by chatLogout().
+        if (!$chatCode) {
+            $rememberedChatCode = trim((string) $request->cookie(self::CHAT_REMEMBER_COOKIE, ''));
+            if ($rememberedChatCode) {
+                $rememberedChatEmail = $this->chatEmailForCode($rememberedChatCode);
+                if ($rememberedChatEmail) {
+                    $chatCode = strtoupper(trim((string) $rememberedChatEmail->chat_code));
+                    $email = strtolower(trim((string) $rememberedChatEmail->email));
+                    $request->session()->put([
+                        'chat_email' => $email,
+                        'chat_code' => $chatCode,
+                    ]);
+                }
+            }
+        }
+
         $chatCode = strtoupper(trim((string) $chatCode));
         $chatEmail = $chatCode ? $this->chatEmailForCode($chatCode) : null;
         if ($chatEmail) {
             $email = strtolower(trim((string) $chatEmail->email));
             $user = $user ?: Form::whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
 
-            return view('frontend.cloud.chat_start', [
-                'email' => $email,
-                'chat_code' => $chatCode,
-                'user' => $user,
-            ]);
+            return response()
+                ->view('frontend.cloud.chat_start', [
+                    'email' => $email,
+                    'chat_code' => $chatCode,
+                    'user' => $user,
+                ])
+                ->withCookie(Cookie::forever(self::CHAT_REMEMBER_COOKIE, $chatCode));
         }
 
         return view('frontend.cloud.chat', [
@@ -139,7 +162,9 @@ class FormController extends Controller
             session(['chat_code' => $chatCode]);
         }
 
-        return redirect()->route('chat');
+        return redirect()
+            ->route('chat')
+            ->withCookie(Cookie::forever(self::CHAT_REMEMBER_COOKIE, $chatCode));
     }
 
     /**
@@ -149,7 +174,9 @@ class FormController extends Controller
     {
         $request->session()->forget(['chat_email', 'chat_code']);
 
-        return redirect()->route('chat');
+        return redirect()
+            ->route('chat')
+            ->withCookie(Cookie::forget(self::CHAT_REMEMBER_COOKIE));
     }
 
     private function chatUser(Request $request): ?Form

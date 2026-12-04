@@ -1775,7 +1775,9 @@
     }
 
     async function sendMessage(messageOverride = null, option = null) {
-        const quickMessage = messageOverride !== null;
+        // Click/touch handlers provide an Event object. Only a string is a
+        // real quick-message override; otherwise read the composer value.
+        const quickMessage = typeof messageOverride === 'string';
         const message = quickMessage ? String(messageOverride).trim() : input.value.trim();
         const file = quickMessage ? null : state.pendingFile;
         if (!state.activeId || (!message && !file) || sessionFor()?.status === 'closed') return;
@@ -1977,7 +1979,7 @@
             sendMessage();
         }
     });
-    sendButton.addEventListener('click', sendMessage);
+    sendButton.addEventListener('click', () => sendMessage());
     replyPreviewClose.addEventListener('click', clearReply);
     notificationButton.addEventListener('click', () => {
         if (notificationState.notificationsEnabled && notificationState.subscription) {
