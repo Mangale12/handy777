@@ -431,7 +431,6 @@
         .quick-question-tag { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 42px; padding: 5px 12px 5px 7px; border: 1px solid #c7d2fe; border-radius: 999px; color: #4f46e5; background: #eef2ff; font-size: 12px; font-weight: 650; line-height: 1.2; white-space: nowrap; cursor: pointer; }
         .quick-question-tag:hover { border-color: var(--blue); color: #fff; background: var(--blue); }
         .quick-question-tag:disabled { cursor: wait; opacity: .55; }
-        .quick-question-tag-image { width: 30px; height: 30px; flex: 0 0 30px; object-fit: cover; border: 1px solid rgba(79,70,229,.18); border-radius: 8px; background: #fff; }
         .quick-question-empty { flex: 0 0 auto; color: #64748b; font-size: 12px; }
         .quick-question-empty a { margin-left: 5px; color: var(--blue); font-weight: 750; text-decoration: underline; }
         .send { color: #fff; background: var(--blue); }
@@ -1238,14 +1237,6 @@
             const tag = document.createElement('button');
             tag.type = 'button';
             tag.className = 'quick-question-tag';
-            if (quickQuestion.image_url) {
-                const image = document.createElement('img');
-                image.className = 'quick-question-tag-image';
-                image.src = quickQuestion.image_url;
-                image.alt = '';
-                image.loading = 'lazy';
-                tag.appendChild(image);
-            }
             const label = document.createElement('span');
             label.textContent = quickQuestion.question;
             tag.appendChild(label);

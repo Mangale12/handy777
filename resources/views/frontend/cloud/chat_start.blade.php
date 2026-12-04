@@ -107,6 +107,7 @@
             padding-left: 16px;
             padding-right: 16px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             position: relative;
@@ -115,17 +116,23 @@
         }
 
         .chat-logout-form {
+            position: absolute;
+            top: calc(var(--safe-top) + 14px);
+            right: 12px;
+            z-index: 3;
             display: inline-flex;
         }
 
         .chat-header-actions {
-            position: absolute;
-            top: calc(var(--safe-top) + 14px);
-            right: 12px;
+            position: static;
             z-index: 2;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
+            order: 2;
+            width: 100%;
+            margin-top: 9px;
         }
 
         .user-details-toggle {
@@ -241,7 +248,9 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            flex: 1;
+            flex: 0 0 auto;
+            order: 1;
+            width: 100%;
             text-align: center;
         }
 
@@ -989,23 +998,37 @@
             font-size: 12px;
             line-height: 1.3;
             opacity: .9;
+            overflow: hidden;
         }
 
         .agent .message-reply { background: #eef2ff; }
         .message-reply strong, .message-reply span { display: block; }
-        .message-reply span { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .message-reply span {
+            display: -webkit-box;
+            margin-top: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: normal;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
 
         .message-actions {
             position: absolute;
-            top: 50%;
+            top: 8px;
             right: -32px;
             z-index: 4;
-            transform: translateY(-50%);
+            transform: none;
         }
 
         .msg-row.visitor .message-actions {
+            right: -32px;
+            left: auto;
+        }
+
+        .msg-row.agent .message-actions {
             right: auto;
-            left: -36px;
+            left: -32px;
         }
 
         .reply-message-btn {
@@ -1018,7 +1041,8 @@
             border: 0;
             border-radius: 50%;
             color: var(--ios-gray-text);
-            background: transparent;
+            background: var(--ios-surface);
+            box-shadow: 0 2px 8px rgba(31,48,110,.12);
             font-size: 21px;
             font-weight: 800;
             line-height: 1;
@@ -1059,7 +1083,8 @@
             text-align: left;
             white-space: nowrap;
         }
-        .msg-row.visitor .message-menu { right: auto; left: 0; }
+        .msg-row.visitor .message-menu { right: 0; left: auto; }
+        .msg-row.agent .message-menu { right: auto; left: 0; }
         .message-menu button:hover { color: var(--ios-blue); background: var(--ios-surface); filter: none; }
         .message-menu button.delete-message:hover { color: #b42318; background: #fff1f0; }
         [data-theme="dark"] .message-menu button.delete-message:hover { background: rgba(180, 35, 24, .18); }
@@ -1381,7 +1406,6 @@
         }
 
         .chat-question-option-copy { display: flex; min-width: 0; align-items: center; gap: 10px; }
-        .chat-question-option-image { width: 38px; height: 38px; flex: 0 0 38px; object-fit: cover; border-radius: 10px; }
         .chat-question-option-label { overflow-wrap: anywhere; }
 
         .chat-question-option:hover {
@@ -1431,7 +1455,6 @@
 
         .quick-question-tag:hover { border-color: var(--ios-blue); color: #fff; background: var(--ios-blue); }
         .quick-question-tag:disabled { cursor: wait; opacity: .55; }
-        .quick-question-tag-image { width: 30px; height: 30px; flex: 0 0 30px; object-fit: cover; border: 1px solid rgba(79,70,229,.18); border-radius: 8px; background: #fff; }
 
         [data-theme="dark"] .quick-question-tags { border-color: var(--ios-border); background: rgba(15,22,48,.94); }
         [data-theme="dark"] .quick-question-tag { border-color: #3b4b90; color: #c7d2fe; background: #1b2450; }
@@ -2063,14 +2086,6 @@
                 button.className = 'chat-question-option';
                 const copy = document.createElement('span');
                 copy.className = 'chat-question-option-copy';
-                if (question.image_url) {
-                    const image = document.createElement('img');
-                    image.className = 'chat-question-option-image';
-                    image.src = question.image_url;
-                    image.alt = '';
-                    image.loading = 'lazy';
-                    copy.appendChild(image);
-                }
                 const label = document.createElement('span');
                 label.className = 'chat-question-option-label';
                 label.textContent = question.question;
@@ -2110,14 +2125,6 @@
                 const tag = document.createElement('button');
                 tag.type = 'button';
                 tag.className = 'quick-question-tag';
-                if (question.image_url) {
-                    const image = document.createElement('img');
-                    image.className = 'quick-question-tag-image';
-                    image.src = question.image_url;
-                    image.alt = '';
-                    image.loading = 'lazy';
-                    tag.appendChild(image);
-                }
                 const label = document.createElement('span');
                 label.textContent = question.question;
                 tag.appendChild(label);
@@ -2476,18 +2483,19 @@
                 
                 if (newMessages.length > 0) {
                     const wasNearBottom = isNearBottom();
+                    const hasAgentMsg = newMessages.some(m => m.sender === 'agent');
+                    const shouldFollowMobileReply = isMobileChat() && hasAgentMsg;
                     // Batch all new messages then render as a group
                     renderMessages(newMessages, isFirst);
                     lastMsgId = Math.max(...newMessages.map(m => parseInt(m.id)));
                     
                     if (!isFirst) {
-                        const hasAgentMsg = newMessages.some(m => m.sender === 'agent');
                         if (hasAgentMsg) playSound('receive');
 
-                        if (!wasNearBottom && hasAgentMsg) {
+                        if (!wasNearBottom && hasAgentMsg && !shouldFollowMobileReply) {
                             unreadWhileScrolled += newMessages.filter(m => m.sender === 'agent').length;
                             updateNewMessagePill();
-                        } else if (wasNearBottom) {
+                        } else if (wasNearBottom || shouldFollowMobileReply) {
                             unreadWhileScrolled = 0;
                             updateNewMessagePill();
                         }
@@ -2703,12 +2711,31 @@
             applyGroupingStyles();
             injectTimeLabels();
 
-            // Always scroll on first load; otherwise only if near bottom
-            if (isFirst || nearBottom) {
-                requestAnimationFrame(() => {
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            // On mobile, keep incoming replies visible even when the keyboard
+            // changed the container height and made it look away from bottom.
+            const hasAgentMessage = history.some(msg => msg.sender === 'agent');
+            const shouldScrollToLatest = isFirst || nearBottom || (isMobileChat() && hasAgentMessage);
+            if (shouldScrollToLatest) {
+                scrollToLatestMessage();
+
+                // An image reply can increase the scroll height after the
+                // message has rendered. Follow it once its dimensions settle.
+                messagesContainer.querySelectorAll('.msg-row.agent img').forEach(image => {
+                    if (!image.complete) {
+                        image.addEventListener('load', scrollToLatestMessage, { once: true });
+                    }
                 });
             }
+        }
+
+        function scrollToLatestMessage() {
+            requestAnimationFrame(() => {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+
+        function isMobileChat() {
+            return window.matchMedia('(max-width: 767px)').matches;
         }
 
         function isNearBottom() {

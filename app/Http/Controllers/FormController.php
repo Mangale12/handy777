@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\customMail;
 use App\Mail\monthlyMail;
+use App\Models\ChatEmail;
 use App\Models\Form;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -111,6 +112,29 @@ class FormController extends Controller
             'chat_code' => $chatCode,
             'user' => $user,
         ]);
+    }
+
+    /**
+     * Establish the visitor chat session from the signed link in the access
+     * email, then open the chat without asking for the code again.
+     */
+    public function chatAccess(Request $request, ChatEmail $chatEmail)
+    {
+        if (!$chatEmail->allow_chat) {
+            abort(403, 'Chat access is disabled for this email.');
+        }
+
+        $email = strtolower(trim((string) $chatEmail->email));
+        $chatCode = strtoupper(trim((string) $chatEmail->chat_code));
+
+        $request->session()->put([
+            'chat_email' => $email,
+            'chat_code' => $chatCode,
+        ]);
+
+        return redirect()
+            ->route('chat')
+            ->withCookie(Cookie::forever(self::CHAT_REMEMBER_COOKIE, $chatCode));
     }
 
     /**

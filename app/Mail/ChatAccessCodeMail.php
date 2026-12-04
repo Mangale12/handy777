@@ -6,6 +6,7 @@ use App\Models\ChatEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\URL;
 
 class ChatAccessCodeMail extends Mailable
 {
@@ -22,6 +23,13 @@ class ChatAccessCodeMail extends Mailable
     {
         return $this
             ->subject('Your support chat code')
+            ->with([
+                'chatAccessUrl' => URL::temporarySignedRoute(
+                    'chat.access',
+                    now()->addDays(7),
+                    ['chatEmail' => $this->chatEmail->getKey()]
+                ),
+            ])
             ->view('mails.chat_access_code');
     }
 }

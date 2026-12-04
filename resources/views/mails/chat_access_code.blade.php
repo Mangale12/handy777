@@ -32,8 +32,8 @@
                                 </span>
                             </p>
                             <p style="text-align:center;">
-                                <a href="{{ route('chat') }}" style="display:inline-block;padding:12px 22px;border-radius:8px;color:#ffffff;background:#246bfe;text-decoration:none;font-weight:700;">
-                                    Open support chat
+                                <a href="{{ $chatAccessUrl }}" style="display:inline-block;padding:12px 22px;border-radius:8px;color:#ffffff;background:#246bfe;text-decoration:none;font-weight:700;">
+                                    Open support chat directly
                                 </a>
                             </p>
                             <p style="margin-bottom:0;color:#667085;font-size:13px;">This code is linked to {{ $chatEmail->email }}.</p>

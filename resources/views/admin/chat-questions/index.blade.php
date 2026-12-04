@@ -13,7 +13,7 @@
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <div>
                         <h3 class="card-title mb-1">Chat Questions</h3>
-                        <p class="text-muted mb-0">Manage player questions, images, audience, quick badges, and optional automatic replies.</p>
+                        <p class="text-muted mb-0">Manage player questions, reply images, audience, quick badges, and optional automatic replies.</p>
                     </div>
                     <a href="{{ route('admin.chat-questions.create') }}" class="btn btn-success btn-sm">
                         <i class="fa fa-plus"></i> Add Question
@@ -32,7 +32,7 @@
                                     <tr>
                                         <th style="width:70px;">Order</th>
                                         <th>Question</th>
-                                        <th style="width:90px;">Image</th>
+                                        <th style="width:90px;">Reply Image</th>
                                         <th style="width:150px;">Show On</th>
                                         <th>Auto Reply</th>
                                         <th>Reply Message</th>
@@ -46,7 +46,7 @@
                                             <td>{{ $chatQuestion->question }}</td>
                                             <td>
                                                 @if ($chatQuestion->image_path)
-                                                    <img class="question-image-thumb" src="{{ asset('public/' . ltrim($chatQuestion->image_path, '/')) }}" alt="Question image">
+                                                    <img class="question-image-thumb" src="{{ asset('public/' . ltrim($chatQuestion->image_path, '/')) }}" alt="Automatic reply image">
                                                 @else
                                                     <span class="text-muted">—</span>
                                                 @endif

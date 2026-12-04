@@ -32,7 +32,7 @@
                                     <tr>
                                         <th style="width:80px;">Order</th>
                                         <th>Option text</th>
-                                        <th style="width:90px;">Image</th>
+                                        <th style="width:90px;">Reply Image</th>
                                         <th style="width:150px;">Type</th>
                                         <th style="width:130px;">Show On</th>
                                         <th style="width:140px;">Actions</th>
@@ -44,8 +44,8 @@
                                             <td>{{ $quickQuestion->sort_order }}</td>
                                             <td>{{ $quickQuestion->question }}</td>
                                             <td>
-                                                @if ($quickQuestion->image_url)
-                                                    <img class="quick-question-image-thumb" src="{{ $quickQuestion->image_url }}" alt="Option image">
+                                                @if ($quickQuestion->reply_image_url)
+                                                    <img class="quick-question-image-thumb" src="{{ $quickQuestion->reply_image_url }}" alt="Automatic reply image">
                                                 @else
                                                     <span class="text-muted">—</span>
                                                 @endif

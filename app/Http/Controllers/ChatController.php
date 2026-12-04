@@ -311,7 +311,9 @@ class ChatController extends Controller
             }
 
             $quickQuestion = $quickQuestionQuery->first();
-            if ($quickQuestion && trim((string) $quickQuestion->question) === $messageText) {
+            if (!$quickQuestion || trim((string) $quickQuestion->question) !== $messageText) {
+                $quickQuestion = null;
+            } else {
                 $optionImagePath = $this->optionImagePath($quickQuestion->image_path ?? null);
             }
         }
@@ -330,15 +332,12 @@ class ChatController extends Controller
         }
 
         $message = [
-            'message_type' => $optionImagePath ? 'image' : 'text',
+            // The saved option image belongs to the automatic agent reply,
+            // never to the visitor's question message.
+            'message_type' => 'text',
             'message' => $messageText !== '' ? $messageText : null,
             'reply_to_id' => $replyToId,
         ];
-
-        if ($optionImagePath) {
-            $message['file_path'] = $optionImagePath;
-            $message['file_name'] = basename($optionImagePath);
-        }
 
         if ($file) {
             $fileField = $request->hasFile('file') ? 'file' : 'image';
@@ -399,15 +398,22 @@ class ChatController extends Controller
             $autoReply = trim((string) ($replyOption->auto_reply_message ?? ''));
 
             if ($autoReply !== '') {
-                DB::table('chat_messages')->insert([
+                $autoReplyMessage = [
                     'session_id' => $session->session_id,
                     'sender' => 'agent',
-                    'message_type' => 'text',
+                    'message_type' => $optionImagePath ? 'image' : 'text',
                     'message' => $autoReply,
                     'status' => 'sent',
                     'is_read' => 0,
                     'created_at' => now(),
-                ]);
+                ];
+
+                if ($optionImagePath) {
+                    $autoReplyMessage['file_path'] = $optionImagePath;
+                    $autoReplyMessage['file_name'] = basename($optionImagePath);
+                }
+
+                DB::table('chat_messages')->insert($autoReplyMessage);
 
                 DB::table('chat_sessions')
                     ->where('session_id', $session->session_id)

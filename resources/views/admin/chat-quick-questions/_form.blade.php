@@ -25,24 +25,6 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="image">Badge image</label>
-                        <input type="file" id="image" name="image"
-                            accept="image/*,.avif,.bmp,.heic,.heif,.tif,.tiff"
-                            class="form-control-file @error('image') is-invalid @enderror">
-                        <small class="form-text text-muted">Optional. Image files up to 5 MB.</small>
-                        @if ($quickQuestion->image_path)
-                            <div class="current-quick-image">
-                                <img src="{{ asset('public/' . ltrim($quickQuestion->image_path, '/')) }}" alt="Current badge image">
-                                <label class="custom-control custom-checkbox">
-                                    <input type="checkbox" name="remove_image" value="1" class="custom-control-input">
-                                    <span class="custom-control-label">Remove current image</span>
-                                </label>
-                            </div>
-                        @endif
-                        @error('image') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                    </div>
-
-                    <div class="form-group">
                         <label for="display_scope">Show option on <span class="text-danger">*</span></label>
                         <select id="display_scope" name="display_scope"
                             class="form-control @error('display_scope') is-invalid @enderror" required>
@@ -88,6 +70,22 @@
                             placeholder="Enter the answer the player should receive...">{{ old('auto_reply_message', $quickQuestion->auto_reply_message) }}</textarea>
                         <small class="form-text text-muted">This answer is sent only when the player selects this option. Admin clicks never trigger it.</small>
                         @error('auto_reply_message') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+                        <label for="image" class="mt-3">Automatic reply image</label>
+                        <input type="file" id="image" name="image"
+                            accept="image/*,.avif,.bmp,.heic,.heif,.tif,.tiff"
+                            class="form-control-file @error('image') is-invalid @enderror">
+                        <small class="form-text text-muted">Optional. This image is sent with the automatic reply to the player only. Image files up to 5 MB.</small>
+                        @if ($quickQuestion->image_path)
+                            <div class="current-quick-image">
+                                <img src="{{ asset('public/' . ltrim($quickQuestion->image_path, '/')) }}" alt="Current automatic reply image">
+                                <label class="custom-control custom-checkbox">
+                                    <input type="checkbox" name="remove_image" value="1" class="custom-control-input">
+                                    <span class="custom-control-label">Remove current reply image</span>
+                                </label>
+                            </div>
+                        @endif
+                        @error('image') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
 
                     <button type="submit" class="btn btn-success">{{ $submitLabel }}</button>

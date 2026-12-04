@@ -188,31 +188,6 @@ class ChatController extends Controller
         $replyToId = isset($validated['reply_to_id']) ? (int) $validated['reply_to_id'] : null;
         $chatQuestionId = isset($validated['chat_question_id']) ? (int) $validated['chat_question_id'] : null;
         $quickQuestionId = isset($validated['quick_question_id']) ? (int) $validated['quick_question_id'] : null;
-        $optionImagePath = null;
-
-        if ($chatQuestionId !== null && Schema::hasTable('chat_questions')) {
-            $query = DB::table('chat_questions')->where('id', $chatQuestionId);
-            if (Schema::hasColumn('chat_questions', 'display_scope')) {
-                $query->whereIn('display_scope', ['admin', 'both']);
-            }
-            $chatQuestion = $query->first();
-            if ($chatQuestion && trim((string) $chatQuestion->question) === $messageText) {
-                $optionImagePath = $this->optionImagePath($chatQuestion->image_path ?? null);
-            }
-        }
-
-        if (!$optionImagePath && $quickQuestionId !== null && Schema::hasTable('chat_quick_questions')) {
-            $query = DB::table('chat_quick_questions')
-                ->where('id', $quickQuestionId)
-                ->where('is_active', true);
-            if (Schema::hasColumn('chat_quick_questions', 'display_scope')) {
-                $query->whereIn('display_scope', ['admin', 'both']);
-            }
-            $quickQuestion = $query->first();
-            if ($quickQuestion && trim((string) $quickQuestion->question) === $messageText) {
-                $optionImagePath = $this->optionImagePath($quickQuestion->image_path ?? null);
-            }
-        }
 
         if ($replyToId !== null && !DB::table('chat_messages')
             ->where('id', $replyToId)
@@ -229,15 +204,12 @@ class ChatController extends Controller
             : ($this->visitorIsOnline($session) ? 'delivered' : 'sent');
 
         $messageData = [
-            'message_type' => $optionImagePath ? 'image' : 'text',
+            // Automatic replies are player-only. An admin quick-tag click
+            // sends the question text without its reply attachment.
+            'message_type' => 'text',
             'message' => $messageText !== '' ? $messageText : null,
             'reply_to_id' => $replyToId,
         ];
-
-        if ($optionImagePath) {
-            $messageData['file_path'] = $optionImagePath;
-            $messageData['file_name'] = basename($optionImagePath);
-        }
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -671,13 +643,4 @@ class ChatController extends Controller
         ];
     }
 
-    private function optionImagePath(?string $imagePath): ?string
-    {
-        $imagePath = ltrim(trim((string) $imagePath), '/');
-        if (strpos($imagePath, 'uploads/chat_questions/') !== 0) {
-            return null;
-        }
-
-        return is_file(public_path($imagePath)) ? $imagePath : null;
-    }
 }

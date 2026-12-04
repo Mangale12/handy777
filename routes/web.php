@@ -73,6 +73,9 @@ Route::get('/run-mail-alert', function () {
 
 Route::get('player/fetch-history', [FormController::class, 'getHistoryByDate'])->name('player.fetch-history');
 Route::get('chat', [FormController::class, 'chat'])->name('chat');
+Route::get('chat/access/{chatEmail}', [FormController::class, 'chatAccess'])
+    ->middleware('signed')
+    ->name('chat.access');
 Route::post('chat', [FormController::class, 'chatPost'])->name('chat.submit');
 Route::post('chat/logout', [FormController::class, 'chatLogout'])->name('chat.logout');
 Route::redirect('chat/start', 'chat');

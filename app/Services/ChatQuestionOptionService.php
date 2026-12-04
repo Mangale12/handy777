@@ -132,7 +132,9 @@ class ChatQuestionOptionService
         return (object) [
             'id' => (int) $question->id,
             'question' => trim((string) $question->question),
-            'image_url' => $imagePath !== '' ? asset('public/' . ltrim($imagePath, '/')) : null,
+            // This asset is attached to the player's automatic reply. Keep it
+            // separate from the question/tag display fields.
+            'reply_image_url' => $imagePath !== '' ? asset('public/' . ltrim($imagePath, '/')) : null,
             'sort_order' => (int) ($question->sort_order ?? 0),
             'source' => $source,
             'source_priority' => $source === 'chat_question' ? 0 : 1,
