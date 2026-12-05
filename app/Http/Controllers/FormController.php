@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\customMail;
+use App\Mail\ChatAccessCodeMail;
 use App\Mail\monthlyMail;
 use App\Models\ChatEmail;
 use App\Models\Form;
@@ -852,10 +853,12 @@ class FormController extends Controller
         $ip = request()->ip(); // <-- Set IP here
         $device_id = request()->header('User-Agent'); // <-- Example for device_id
 
+        $email = strtolower(trim((string) $request->email));
+
         $formdata = [
             'full_name'      => $request->full_name,
             'number'         => $request->number,
-            'email'          => $request->email,
+            'email'          => $email,
             'mail'           => $request->mail,
             'r_id'           => $request->r_id,
             'game_id'        => $request->game_id,
@@ -874,6 +877,30 @@ class FormController extends Controller
             'account_id'=> $request->account,
             'game_id'   => $request->game_id,
         ]);
+
+        // Every registered player gets a chat account so the access-code mail
+        // sent below can open the support chat directly.
+        $chatEmail = ChatEmail::whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
+
+        if ($chatEmail) {
+            $chatEmail->update([
+                'display_name'  => $request->full_name,
+                'phone'         => $request->number,
+                'game_id'       => $request->game_id,
+                'facebook_name' => $request->facebook_name,
+                'allow_chat'    => true,
+            ]);
+        } else {
+            $chatEmail = ChatEmail::create([
+                'email'         => $email,
+                'chat_code'     => $this->newChatCode(),
+                'display_name'  => $request->full_name,
+                'phone'         => $request->number,
+                'game_id'       => $request->game_id,
+                'facebook_name' => $request->facebook_name,
+                'allow_chat'    => true,
+            ]);
+        }
 
         $boyname = $request->full_name;
         $mail_text = $settings->mail_text;
@@ -897,13 +924,8 @@ class FormController extends Controller
             'ip'               => $ip,
         ];
 
-        $user['to'] = $request->email;
-
-        // Send user confirmation mail
-        Mail::send('mails.noticeuser', $data, function ($message) use ($user) {
-            $message->to($user['to']);
-            $message->subject('New Registration');
-        });
+        // Send the chat access template to the newly registered email.
+        Mail::to($chatEmail->email)->send(new ChatAccessCodeMail($chatEmail));
 
         // Send admin notification mail
         Mail::to("redninoteat@gmail.com")->send(new UserNoticMail(json_encode($data)));
@@ -928,6 +950,15 @@ class FormController extends Controller
         return back()->with('error', 'Something went wrong. Please try again.');
     }
 }
+
+    private function newChatCode(): string
+    {
+        do {
+            $code = Str::upper(Str::random(12));
+        } while (ChatEmail::query()->where('chat_code', $code)->exists());
+
+        return $code;
+    }
 
 
 
