@@ -6,6 +6,9 @@
     <title>Your support chat code</title>
 </head>
 <body style="margin:0;background:#f4f7fb;color:#172033;font-family:Arial,sans-serif;line-height:1.6;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+        Your Handy Games support chat code and direct access link.
+    </div>
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:32px 12px;background:#f4f7fb;">
         <tr>
             <td align="center">

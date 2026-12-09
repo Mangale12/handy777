@@ -3,10 +3,8 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\GeneralSetting;
 
 class UserNoticMail extends Mailable
 {
@@ -30,17 +28,11 @@ class UserNoticMail extends Mailable
     public function build() {
        $details = $this->details;
         $subject = 'New Registration';
-        //$details= $subject;
-        //dd($details,$subject);
-        $settings = GeneralSetting::first();
-       $title = ($settings->theme == 'default')?'Handy':ucwords($settings->theme);
 
-        // return $this->from('noorgames@gmail.com', 'Noor Games')
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
-                    ->subject($subject)
+        return $this->subject($subject)
                     ->markdown('mails.usernotic')
                     ->with([
-                        'details' => (!empty($details) ? $details : '') 
-                           ]);
+                        'details' => (!empty($details) ? $details : '')
+                    ]);
     }
 }

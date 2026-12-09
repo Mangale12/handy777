@@ -22,7 +22,8 @@ class ChatAccessCodeMail extends Mailable
     public function build()
     {
         return $this
-            ->subject('Your support chat code')
+            ->from(config('mail.from.address'), config('mail.from.name'))
+            ->subject('Your Handy Games support chat access')
             ->with([
                 'chatAccessUrl' => URL::temporarySignedRoute(
                     'chat.access',
@@ -30,6 +31,7 @@ class ChatAccessCodeMail extends Mailable
                     ['chatEmail' => $this->chatEmail->getKey()]
                 ),
             ])
-            ->view('mails.chat_access_code');
+            ->view('mails.chat_access_code')
+            ->text('mails.chat_access_code_text');
     }
 }
