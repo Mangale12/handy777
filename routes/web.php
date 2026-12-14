@@ -73,10 +73,15 @@ Route::get('/run-mail-alert', function () {
 
 Route::get('player/fetch-history', [FormController::class, 'getHistoryByDate'])->name('player.fetch-history');
 Route::get('chat', [FormController::class, 'chat'])->name('chat');
+Route::get('chat/verify', [FormController::class, 'chatVerify'])->name('chat.verify');
+Route::get('chat/request-code', [FormController::class, 'chatRequestForm'])->name('chat.request-code.form');
 Route::get('chat/access/{chatEmail}', [FormController::class, 'chatAccess'])
     ->middleware('signed')
     ->name('chat.access');
 Route::post('chat', [FormController::class, 'chatPost'])->name('chat.submit');
+Route::post('chat/verify', [FormController::class, 'chatPost'])->name('chat.verify.submit');
+Route::post('chat/request-code', [FormController::class, 'chatRequestCode'])
+    ->name('chat.request-code');
 Route::post('chat/logout', [FormController::class, 'chatLogout'])->name('chat.logout');
 Route::redirect('chat/start', 'chat');
 Route::get('/video',function()

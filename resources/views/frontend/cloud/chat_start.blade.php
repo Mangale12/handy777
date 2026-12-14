@@ -828,8 +828,12 @@
         .msg-row {
             display: flex;
             width: 100%;
+            position: relative;
+            z-index: 1;
             margin-bottom: 2px;
         }
+
+        .msg-row.message-menu-open { z-index: 100; }
 
         .msg-row.visitor {
             justify-content: flex-end;
@@ -1014,21 +1018,12 @@
         }
 
         .message-actions {
-            position: absolute;
-            top: 8px;
-            right: -32px;
-            z-index: 4;
-            transform: none;
-        }
-
-        .msg-row.visitor .message-actions {
-            right: -32px;
-            left: auto;
-        }
-
-        .msg-row.agent .message-actions {
-            right: auto;
-            left: -32px;
+            position: relative;
+            z-index: 20;
+            display: inline-flex;
+            flex: 0 0 26px;
+            align-self: center;
+            margin-left: 4px;
         }
 
         .reply-message-btn {
@@ -1056,7 +1051,7 @@
             position: absolute;
             top: calc(100% + 4px);
             right: 0;
-            z-index: 5;
+            z-index: 1000;
             min-width: 125px;
             padding: 5px;
             border: 1px solid var(--ios-border);
@@ -2146,6 +2141,7 @@
         function closeVisitorMessageMenus() {
             messagesContainer.querySelectorAll('.message-menu').forEach(menu => {
                 menu.hidden = true;
+                menu.closest('.msg-row')?.classList.remove('message-menu-open');
                 const toggle = menu.parentElement?.querySelector('.reply-message-btn');
                 if (toggle) toggle.setAttribute('aria-expanded', 'false');
             });
@@ -2666,13 +2662,15 @@
                     const deleteAction = msg.sender === 'visitor'
                         ? '<button class="delete-message" type="button"><span aria-hidden="true">⌫</span><span>Delete</span></button>'
                         : '';
-                    row.innerHTML = `<div class="message-stack"><div class="bubble${extraClass}">${messageReplyMarkup(msg)}${content}${messageStatusMarkup(msg)}</div><div class="message-actions"><button class="reply-message-btn" type="button" title="Message actions" aria-label="Message actions" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button><div class="message-menu" hidden><button class="message-reply-action" type="button"><span aria-hidden="true">↩</span><span>Reply</span></button>${deleteAction}</div></div></div>`;
+                    row.innerHTML = `<div class="message-stack"><div class="bubble${extraClass}">${messageReplyMarkup(msg)}${content}${messageStatusMarkup(msg)}</div></div><div class="message-actions"><button class="reply-message-btn" type="button" title="Message actions" aria-label="Message actions" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button><div class="message-menu" hidden><button class="message-reply-action" type="button"><span aria-hidden="true">↩</span><span>Reply</span></button>${deleteAction}</div></div>`;
 
                     const messageStack = row.querySelector('.message-stack');
+                    const messageActions = row.querySelector('.message-actions');
                     const messageLine = document.createElement('div');
                     messageLine.className = 'message-line';
                     messageLine.insertAdjacentHTML('afterbegin', messageAvatarMarkup(msg));
                     messageLine.appendChild(messageStack);
+                    messageLine.appendChild(messageActions);
                     row.appendChild(messageLine);
 
                     const messageToggle = row.querySelector('.reply-message-btn');
@@ -2682,6 +2680,7 @@
                         const open = messageMenu.hidden;
                         closeVisitorMessageMenus();
                         messageMenu.hidden = !open;
+                        row.classList.toggle('message-menu-open', open);
                         messageToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
                     });
                     row.querySelector('.message-reply-action').addEventListener('click', (event) => {

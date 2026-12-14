@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Response;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Cookie;
 // use App\Mail\UserNoticMail;
 use App\Mail\UserNoticMail as UserNoticMail;
@@ -116,6 +117,28 @@ class FormController extends Controller
     }
 
     /**
+     * Display the separate code-verification screen after an access code is sent.
+     */
+    public function chatVerify(Request $request)
+    {
+        $email = strtolower(trim((string) $request->session()->get('chat_pending_email', '')));
+
+        return view('frontend.cloud.chat_verify', [
+            'email' => $email,
+        ]);
+    }
+
+    /**
+     * Display the email form for new visitors or visitors who forgot their code.
+     */
+    public function chatRequestForm(Request $request)
+    {
+        return view('frontend.cloud.chat_request', [
+            'email' => strtolower(trim((string) $request->session()->get('chat_pending_email', ''))),
+        ]);
+    }
+
+    /**
      * Establish the visitor chat session from the signed link in the access
      * email, then open the chat without asking for the code again.
      */
@@ -160,7 +183,7 @@ class FormController extends Controller
 
             if (!$chatEmail) {
                 return redirect()
-                    ->route('chat')
+                    ->route($request->routeIs('chat.verify.submit') ? 'chat.verify' : 'chat')
                     ->withErrors(['chat_code' => 'This chat code is invalid or chat is disabled.'])
                     ->withInput();
             }
@@ -172,7 +195,7 @@ class FormController extends Controller
 
         if (!$this->chatEmailAllowed($email)) {
             return redirect()
-                ->route('chat')
+                ->route($request->routeIs('chat.verify.submit') ? 'chat.verify' : 'chat')
                 ->withErrors(['chat_code' => 'This chat code is invalid or chat is disabled.'])
                 ->withInput();
         }
@@ -186,6 +209,7 @@ class FormController extends Controller
         if (!empty($chatCode)) {
             session(['chat_code' => $chatCode]);
         }
+        $request->session()->forget('chat_pending_email');
 
         return redirect()
             ->route('chat')
@@ -193,11 +217,81 @@ class FormController extends Controller
     }
 
     /**
+     * Send a chat access code to an email address without authenticating it.
+     * The visitor must still enter the received code or use the signed link.
+     */
+    public function chatRequestCode(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $rateKey = 'chat-code-request:' . sha1($email . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+            return redirect()
+                ->route('chat.request-code.form')
+                ->withErrors(['email' => 'Too many code requests. Please try again later.'])
+                ->withInput();
+        }
+        RateLimiter::hit($rateKey, 600);
+
+        if (!Schema::hasTable('chat_emails')) {
+            return redirect()
+                ->route('chat.request-code.form')
+                ->withErrors(['email' => 'Chat sign-in is not available right now.'])
+                ->withInput();
+        }
+
+        $form = Form::whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
+        $chatEmail = ChatEmail::whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
+
+        if ($chatEmail && !$chatEmail->allow_chat) {
+            return redirect()
+                ->route('chat.request-code.form')
+                ->withErrors(['email' => 'Chat access is disabled for this email.'])
+                ->withInput();
+        }
+
+        if (!$chatEmail) {
+            $chatEmail = ChatEmail::create([
+                'email' => $email,
+                'chat_code' => $this->newChatCode(),
+                'display_name' => trim((string) ($form->full_name ?? '')) ?: 'Chat visitor',
+                'phone' => $form->number ?? null,
+                'game_id' => $form->game_id ?? null,
+                'facebook_name' => $form->facebook_name ?? null,
+                'allow_chat' => true,
+            ]);
+        } elseif (!$chatEmail->chat_code) {
+            $chatEmail->update(['chat_code' => $this->newChatCode()]);
+        }
+
+        try {
+            Mail::to($chatEmail->email)->send(new ChatAccessCodeMail($chatEmail));
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('chat.request-code.form')
+                ->withErrors(['email' => 'We could not send the chat code. Please try again.'])
+                ->withInput();
+        }
+
+        $request->session()->put('chat_pending_email', $email);
+
+        return redirect()
+            ->route('chat.verify')
+            ->with('status', 'We sent a secure chat code to your email address.');
+    }
+
+    /**
      * POST /chat/logout — clear only the visitor's chat account selection.
      */
     public function chatLogout(Request $request)
     {
-        $request->session()->forget(['chat_email', 'chat_code']);
+        $request->session()->forget(['chat_email', 'chat_code', 'chat_pending_email']);
 
         return redirect()
             ->route('chat')

@@ -526,7 +526,8 @@
         @media (max-width: 680px) {
             body { overflow: hidden; }
             .messenger { min-height: 100svh; height: 100dvh; grid-template-rows: 70px minmax(0, 1fr); }
-            .topbar, .workspace, .workspace.details-open { grid-template-columns: 1fr; }
+            .topbar { position: relative; z-index: 40; grid-template-columns: 1fr; }
+            .workspace, .workspace.details-open { position: relative; grid-template-columns: 1fr; }
             .brand-area { padding: 0 20px; }
             .brand { width: 42px; height: 42px; font-size: 30px; }
             .main-nav { display: none; }
@@ -535,9 +536,30 @@
             .top-actions .top-action:not(.active) { display: grid; }
             .profile-link { display: block; }
             .profile-avatar { width: 42px; height: 42px; font-size: 16px; }
-            .sidebar { min-height: calc(100dvh - 70px); border-right: 0; }
-            .chat-column { position: fixed; z-index: 10; inset: 70px 0 0; display: none; height: auto; border: 0; }
-            .chat-column.open { display: flex; }
+            .sidebar { min-height: 0; height: 100%; border-right: 0; }
+            /* On phones the conversation is a full-screen layer above the list.
+               Keep it mounted so direct links with ?session=... also open
+               reliably, even before the first refresh finishes. */
+            .chat-column {
+                position: fixed;
+                z-index: 10;
+                inset: 70px 0 0;
+                display: flex;
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                border: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translate3d(100%, 0, 0);
+                transition: transform .2s ease, visibility 0s linear .2s;
+            }
+            .chat-column.open {
+                visibility: visible;
+                pointer-events: auto;
+                transform: translate3d(0, 0, 0);
+                transition-delay: 0s;
+            }
             .details { top: 70px; width: min(360px, 100vw); }
             .chat-head { min-height: 64px; gap: 7px; padding: 10px 11px; }
             .mobile-back-button { display: grid; width: 30px; height: 36px; flex: 0 0 30px; place-items: center; padding: 0; border: 0; color: var(--blue); background: transparent; }
@@ -557,11 +579,36 @@
             .messages { padding: 18px 13px 24px; }
             .message-content { max-width: 83%; }
             .message-bubble { font-size: 16px; }
+            .message-image { max-width: min(280px, 72vw); }
             .composer { padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); }
             .composer-tools { display: none; }
             .sidebar-heading h1 { font-size: 29px; }
             .message-search { gap: 5px; padding: 8px 11px; }
             .message-search-status { min-width: 42px; }
+        }
+
+        @media (max-width: 420px) {
+            .brand-area { padding: 0 14px; }
+            .top-actions { right: 5px; }
+            .sidebar-header { padding: 16px 14px 10px; }
+            .chat-tabs { margin-right: -14px; margin-left: -14px; padding-right: 14px; padding-left: 14px; }
+            .round-button { width: 42px; height: 42px; }
+            .conversation { gap: 11px; padding: 11px 10px; }
+            .avatar { width: 51px; height: 51px; font-size: 17px; }
+            .person-name { font-size: 15px; }
+            .preview { font-size: 13px; }
+            .chat-actions #session-id-button,
+            .chat-actions #call-button,
+            .chat-actions #video-button { display: none; }
+            .chat-head { gap: 5px; padding-right: 7px; padding-left: 7px; }
+            .chat-head .avatar { width: 36px; height: 36px; font-size: 13px; }
+            .chat-name { font-size: 15px; }
+            .chat-meta { font-size: 10px; }
+            .message-content { max-width: calc(100% - 38px); }
+            .message-avatar { width: 32px; height: 32px; font-size: 11px; }
+            .message-bubble { padding: 10px 13px; font-size: 15px; }
+            .composer { gap: 7px; padding-right: 8px; padding-left: 8px; }
+            .composer-plus, .send { width: 38px; height: 38px; }
         }
 
         /* Keep conversation details in a right-side drawer. The details panel
@@ -677,11 +724,11 @@
             </div>
         </aside>
 
-        <main id="chat" class="chat-column">
-            <section id="chat-empty" class="chat-empty">
+        <main id="chat" class="chat-column{{ $selectedSession ? ' open' : '' }}" aria-hidden="{{ $selectedSession ? 'false' : 'true' }}">
+            <section id="chat-empty" class="chat-empty" @if($selectedSession) hidden @endif>
             </section>
 
-            <section id="chat-panel" class="chat-panel" hidden>
+            <section id="chat-panel" class="chat-panel" @if(!$selectedSession) hidden @endif>
                 <header class="chat-head">
                     <button id="mobile-back-button" class="mobile-back-button" type="button" title="Back to conversations" aria-label="Back to conversations"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"></path></svg></button>
                     <span id="chat-avatar" class="avatar"></span>
@@ -1651,10 +1698,16 @@
         detailsToggle.setAttribute('aria-label', detailsToggle.title);
     }
 
+    function setChatOpen(open) {
+        const isOpen = Boolean(open);
+        chat.classList.toggle('open', isOpen);
+        chat.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
+
     function showChat() {
         empty.hidden = true;
         panel.hidden = false;
-        chat.classList.add('open');
+        setChatOpen(true);
     }
 
     function showSettings(show) {
@@ -1834,7 +1887,7 @@
         state.messages = [];
         panel.hidden = true;
         empty.hidden = false;
-        chat.classList.remove('open');
+        setChatOpen(false);
         setDetailsOpen(false);
         input.value = '';
         state.pendingFile = null;
@@ -1944,7 +1997,10 @@
     }));
     detailsToggle.addEventListener('click', () => setDetailsOpen(!state.detailsOpen));
     detailsClose.addEventListener('click', () => setDetailsOpen(false));
-    mobileBackButton.addEventListener('click', () => chat.classList.remove('open'));
+    mobileBackButton.addEventListener('click', () => {
+        setDetailsOpen(false);
+        setChatOpen(false);
+    });
     headerSearchButton.addEventListener('click', openMessageSearch);
     callButton.addEventListener('click', callVisitor);
     videoButton.addEventListener('click', startVideoCall);
@@ -1961,7 +2017,7 @@
     messageSearchNext.addEventListener('click', () => moveMessageSearchMatch(1));
     messageSearchClose.addEventListener('click', closeMessageSearch);
     document.querySelector('.chat-head').addEventListener('click', event => {
-        if (window.innerWidth <= 680 && event.target.closest('.chat-head') === event.currentTarget && !event.target.closest('button')) chat.classList.remove('open');
+        if (window.innerWidth <= 680 && event.target.closest('.chat-head') === event.currentTarget && !event.target.closest('button')) setChatOpen(false);
     });
     input.addEventListener('input', () => updateComposerState());
     input.addEventListener('keydown', event => {
