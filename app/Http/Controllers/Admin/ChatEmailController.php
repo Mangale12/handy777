@@ -22,7 +22,7 @@ class ChatEmailController extends Controller
         return DataTables::eloquent(ChatEmail::query()->latest('id'))
             ->addIndexColumn()
             ->editColumn('allow_chat', function (ChatEmail $chatEmail) {
-                $class = $chatEmail->allow_chat ? 'badge-success' : 'badge-secondary';
+                $class = $chatEmail->allow_chat ? 'bg-success' : 'bg-secondary';
                 $label = $chatEmail->allow_chat ? 'Allowed' : 'Blocked';
 
                 return '<span class="badge ' . $class . '">' . $label . '</span>';
