@@ -97,6 +97,40 @@
             font-size: 15px;
         }
 
+        .dashboard-account-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 13px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 12px;
+            color: #fff !important;
+            background: rgba(255, 255, 255, .1);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: background .2s, transform .2s;
+        }
+
+        .dashboard-account-link:hover {
+            color: #fff !important;
+            background: rgba(255, 255, 255, .18);
+            transform: translateY(-1px);
+        }
+
+        .dashboard-logout-link {
+            background: rgba(245, 54, 92, .82);
+            border-color: rgba(255, 255, 255, .24);
+        }
+
+        .dashboard-logout-link:hover {
+            background: #f5365c;
+        }
+
+        .dashboard-account-link i {
+            font-size: 14px;
+        }
+
         .dashboard-menu-toggle {
             display: inline-flex;
             align-items: center;
@@ -104,11 +138,13 @@
         }
 
         @media (max-width: 575px) {
-            .dashboard-chat-link span {
+            .dashboard-chat-link span,
+            .dashboard-account-link span {
                 display: none;
             }
 
-            .dashboard-chat-link {
+            .dashboard-chat-link,
+            .dashboard-account-link {
                 width: 40px;
                 height: 40px;
                 padding: 0;
@@ -417,110 +453,6 @@ body {
             font-size: 10px;
             letter-spacing: .12em;
             text-transform: uppercase;
-        }
-
-        .admin-profile-toggle {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            gap: 10px;
-            margin-top: 18px;
-            padding: 10px;
-            border: 1px solid transparent;
-            border-radius: 13px;
-            background: rgba(255, 255, 255, .06);
-            color: #fff;
-            text-align: left;
-            transition: border-color .2s ease, background .2s ease;
-        }
-
-        .admin-profile-toggle:hover,
-        .admin-profile-toggle[aria-expanded="true"] {
-            border-color: rgba(255, 255, 255, .14);
-            background: rgba(255, 255, 255, .11);
-        }
-
-        .admin-user-avatar {
-            display: inline-flex;
-            flex: 0 0 34px;
-            align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #6c63ff, #2f7bff);
-            color: #fff;
-            font-size: 13px;
-        }
-
-        .admin-user-copy {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            min-width: 0;
-            line-height: 1.25;
-        }
-
-        .admin-user-copy strong {
-            overflow: hidden;
-            color: #fff;
-            font-size: 12px;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .admin-user-copy small {
-            margin-top: 3px;
-            color: rgba(255, 255, 255, .58);
-            font-size: 10px;
-            text-transform: capitalize;
-        }
-
-        .admin-profile-chevron {
-            color: rgba(255, 255, 255, .6);
-            font-size: 10px;
-            transition: transform .2s ease;
-        }
-
-        .admin-profile-toggle[aria-expanded="true"] .admin-profile-chevron {
-            transform: rotate(180deg);
-        }
-
-        .admin-profile-menu {
-            margin: 8px 0 0 !important;
-            padding: 6px !important;
-            border: 1px solid rgba(255, 255, 255, .08);
-            border-radius: 13px;
-            background: rgba(5, 12, 31, .34);
-        }
-
-        .admin-profile-menu .nav-item {
-            margin: 2px 0 !important;
-        }
-
-        .admin-profile-menu .nav-link {
-            min-height: 36px;
-            padding: 8px 10px !important;
-            border-radius: 9px;
-            color: rgba(255, 255, 255, .76) !important;
-            font-size: 12px;
-        }
-
-        .admin-profile-menu .nav-link:hover {
-            background: rgba(255, 255, 255, .08);
-            color: #fff !important;
-        }
-
-        .admin-profile-menu .icon {
-            width: 22px !important;
-            min-width: 22px;
-            margin-right: 5px !important;
-            background: transparent !important;
-        }
-
-        .admin-profile-menu .nav-link i {
-            padding: 0 !important;
-            color: rgba(255, 255, 255, .68) !important;
         }
 
         .admin-sidebar > #sidenav-collapse-main {
@@ -882,45 +814,7 @@ body {
                     <small>Admin console</small>
                 </span>
             </a>
-            <button type="button" class="admin-profile-toggle collapsed" data-toggle="collapse" data-target="#user-details"
-                aria-controls="user-details" aria-expanded="false">
-                <span class="admin-user-avatar"><i class="fa fa-user" aria-hidden="true"></i></span>
-                <span class="admin-user-copy">
-                    <strong>{{ auth()->user()->name ?? 'User' }}</strong>
-                    <small>{{ ucfirst(auth()->user()->role ?? 'user') }}</small>
-                </span>
-                <i class="fa fa-chevron-down admin-profile-chevron" aria-hidden="true"></i>
-            </button>
         </div>
-        <ul id="user-details" class="collapse list-unstyled admin-profile-menu">
-            {{-- <li class="nav-item mt-3">
-                <h6 class="ps-4 ms-2 text-uppercase text-xs font-weight-bolder opacity-6">Account pages</h6>
-            </li> --}}
-            <li class="nav-item">
-                <a class="nav-link {{ request()->segment(1) == 'profile' ? 'active' : '' }}"
-                    href="{{ route('profile') }}">
-                    <div
-                        class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
-                        <i class="ni ni-single-02 text-dark text-sm opacity-10"></i>
-                    </div>
-                    <span class="nav-link-text ms-1">Profile</span>
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" href="{{ route('logout') }}"
-                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                    <div
-                        class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
-                        <i class="fa fa-power-off text-dark text-sm opacity-10"></i>
-                    </div>
-                    <span class="nav-link-text ms-1">Logout</span>
-                </a>
-                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                    @csrf
-                </form>
-            </li>
-        </ul>
         {{-- <div class="sidenav-header">
             <i class="fas fa-times p-3 cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none"
                 aria-hidden="true" id="iconSidenav"></i>
@@ -1475,16 +1369,6 @@ body {
         </div>
         <div class="count-div p-2 text-center count-div-bottum ">
             <p>Logged in Since : <br> {{ session()->get('log_in_time') ? session()->get('log_in_time') : '' }}</p>
-            {{-- <a class="nav-link d-flex justify-content-center" href="{{ route('logout') }}"
-                onclick="event.preventDefault();document.getElementById('logout-form').submit();">
-                <div class="border-radius-md d-flex">
-                    <i class="fa fa-power-off text-dark text-sm opacity-10"></i>
-                </div>
-                <span class="nav-link-text ms-1">Logout</span>
-            </a> --}}
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                @csrf
-            </form>
         </div>
 
 
@@ -1512,6 +1396,14 @@ body {
                             <span>Chat</span>
                         </a>
                     @endif
+                    <a class="dashboard-account-link" href="{{ route('profile') }}" title="Open profile">
+                        <i class="fa fa-user" aria-hidden="true"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a class="dashboard-account-link dashboard-logout-link" href="{{ route('logout') }}" title="Log out">
+                        <i class="fa fa-power-off" aria-hidden="true"></i>
+                        <span>Logout</span>
+                    </a>
                     <a href="javascript:;" class="dashboard-menu-toggle nav-link text-white p-0 d-xl-none" id="iconNavbarSidenav" aria-label="Toggle navigation">
                         <div class="sidenav-toggler-inner">
                             <i class="sidenav-toggler-line bg-white"></i>
@@ -1737,12 +1629,12 @@ body {
       });
 
       // Keep the dropdown arrow and Bootstrap's collapsed state synchronized.
-      $sidebar.on('show.bs.collapse', '.sub-menu, #user-details', function() {
+      $sidebar.on('show.bs.collapse', '.sub-menu', function() {
           var id = this.id;
           $('[data-target="#' + id + '"]').removeClass('collapsed').attr('aria-expanded', 'true');
       });
 
-      $sidebar.on('hide.bs.collapse', '.sub-menu, #user-details', function() {
+      $sidebar.on('hide.bs.collapse', '.sub-menu', function() {
           var id = this.id;
           $('[data-target="#' + id + '"]').addClass('collapsed').attr('aria-expanded', 'false');
       });
