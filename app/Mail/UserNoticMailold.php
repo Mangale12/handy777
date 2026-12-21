@@ -28,7 +28,7 @@ class ReportMail extends Mailable {
     public function build() {
         $details = sadsa;
         $subject = ' New Use Joined';
-        return $this->from('noorgames@gmail.com', 'Noor Games')
+        return $this->from(config('mail.from.address'), config('mail.from.name', 'AB Gaming'))
                     ->subject($subject)
                     ->markdown('mails.usernotic')
                     ->with([

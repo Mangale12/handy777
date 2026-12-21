@@ -1478,6 +1478,28 @@
             gap: 6px;
         }
 
+        .load-older-messages {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            align-self: center;
+            min-height: 36px;
+            margin: 0 auto 8px;
+            padding: 7px 13px;
+            border: 1px solid rgba(36,107,254,.28);
+            border-radius: 999px;
+            color: var(--ios-blue);
+            background: rgba(255,255,255,.9);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .load-older-messages:hover { background: rgba(36,107,254,.1); }
+        .load-older-messages:disabled { cursor: wait; opacity: .6; }
+        [data-theme="dark"] .load-older-messages { border-color: #3b4b90; background: rgba(21,27,51,.92); }
+
         #chat-error {
             position: absolute;
             right: 14px;
@@ -1719,6 +1741,9 @@
         let replyingTo = null;
         let replyHighlightTimer = null;
         let loadedMessages = [];
+        let hasOlderMessages = false;
+        let loadingOlderMessages = false;
+        let loadOlderButton = null;
         let chatQuestions = [];
         let chatQuestionOptions = null;
         let quickQuestions = [];
@@ -2456,11 +2481,75 @@
             }).catch(() => {});
         }
 
+        function updateLoadOlderButton() {
+            if (!hasOlderMessages) {
+                if (loadOlderButton) {
+                    loadOlderButton.remove();
+                    loadOlderButton = null;
+                }
+                return;
+            }
+
+            if (!loadOlderButton) {
+                loadOlderButton = document.createElement('button');
+                loadOlderButton.type = 'button';
+                loadOlderButton.className = 'load-older-messages';
+                loadOlderButton.addEventListener('click', loadOlderMessages);
+            }
+
+            loadOlderButton.disabled = loadingOlderMessages;
+            loadOlderButton.textContent = loadingOlderMessages ? 'Loading older messages…' : 'Load older messages';
+            if (loadOlderButton.parentElement !== messagesContainer) {
+                messagesContainer.prepend(loadOlderButton);
+            }
+        }
+
+        async function loadOlderMessages() {
+            if (loadingOlderMessages || !hasOlderMessages || !loadedMessages.length) return;
+
+            const oldestMessage = loadedMessages[0];
+            if (!oldestMessage?.id) return;
+
+            loadingOlderMessages = true;
+            updateLoadOlderButton();
+            const previousScrollTop = messagesContainer.scrollTop;
+            const previousScrollHeight = messagesContainer.scrollHeight;
+
+            try {
+                const res = await apiFetch('get_messages', {
+                    before_id: Number(oldestMessage.id),
+                    limit: 100,
+                });
+                if (res.error) throw new Error(res.error);
+                const olderMessages = Array.isArray(res.messages) ? res.messages : [];
+                const knownIds = new Set(loadedMessages.map(message => String(message.id)));
+                const uniqueOlderMessages = olderMessages.filter(message => !knownIds.has(String(message.id)));
+
+                if (uniqueOlderMessages.length) {
+                    loadedMessages = uniqueOlderMessages.concat(loadedMessages);
+                    hasOlderMessages = Boolean(res.has_more);
+                    messagesContainer.innerHTML = '';
+                    renderMessages(loadedMessages, false, {
+                        preserveScroll: true,
+                        previousScrollTop,
+                        previousScrollHeight,
+                    });
+                } else {
+                    hasOlderMessages = false;
+                }
+            } catch (error) {
+                showChatError(error.message || 'Older messages could not be loaded.');
+            } finally {
+                loadingOlderMessages = false;
+                updateLoadOlderButton();
+            }
+        }
+
         async function pollMessages(isFirst = false) {
             if (!sessionId || isPolling || document.visibilityState !== 'visible') return;
             isPolling = true;
 
-            const res = await apiFetch('get_messages', { since: lastMsgId });
+            const res = await apiFetch('get_messages', { since: lastMsgId, limit: 100 });
             isPolling = false;
 
             if (isSessionNotFoundError(res)) {
@@ -2473,9 +2562,12 @@
 
                 if (isFirst) {
                     loadedMessages = res.messages.slice();
+                    hasOlderMessages = Boolean(res.has_more);
                 } else if (newMessages.length > 0) {
                     loadedMessages = loadedMessages.concat(newMessages);
                 }
+
+                if (isFirst) updateLoadOlderButton();
                 
                 if (newMessages.length > 0) {
                     const wasNearBottom = isNearBottom();
@@ -2528,8 +2620,18 @@
             return emojiRegex.test(stripped) && stripped.length <= 6;
         }
 
+        function parseChatDate(value) {
+            const raw = String(value ?? '').trim();
+            if (!raw) return null;
+            const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T');
+            const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
+            const date = new Date(hasTimezone ? normalized : `${normalized}Z`);
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
         function formatTime(dateStr) {
-            const d = new Date(dateStr);
+            const d = parseChatDate(dateStr);
+            if (!d) return '';
             return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         }
 
@@ -2552,7 +2654,8 @@
         }
 
         function formatDaySep(dateStr) {
-            const d = new Date(dateStr);
+            const d = parseChatDate(dateStr);
+            if (!d) return '';
             const today = new Date();
             const yesterday = new Date(today);
             yesterday.setDate(today.getDate() - 1);
@@ -2602,7 +2705,10 @@
             });
         }
 
-        function renderMessages(history, isFirst = false) {
+        function renderMessages(history, isFirst = false, options = {}) {
+            const preserveScroll = Boolean(options.preserveScroll);
+            const previousScrollTop = options.previousScrollTop ?? messagesContainer.scrollTop;
+            const previousScrollHeight = options.previousScrollHeight ?? messagesContainer.scrollHeight;
             // Near-bottom check BEFORE adding new nodes
             const nearBottom = isNearBottom();
             
@@ -2622,7 +2728,8 @@
             }
 
             history.forEach((msg, idx) => {
-                const msgDate = new Date(msg.created_at).toDateString();
+                const parsedMessageDate = parseChatDate(msg.created_at);
+                const msgDate = parsedMessageDate ? parsedMessageDate.toDateString() : '';
                 if (lastDate !== msgDate) {
                     const sep = document.createElement('div');
                     sep.className = 'day-sep';
@@ -2713,8 +2820,12 @@
             // On mobile, keep incoming replies visible even when the keyboard
             // changed the container height and made it look away from bottom.
             const hasAgentMessage = history.some(msg => msg.sender === 'agent');
-            const shouldScrollToLatest = isFirst || nearBottom || (isMobileChat() && hasAgentMessage);
-            if (shouldScrollToLatest) {
+            const shouldScrollToLatest = !preserveScroll && (isFirst || nearBottom || (isMobileChat() && hasAgentMessage));
+            if (preserveScroll) {
+                requestAnimationFrame(() => {
+                    messagesContainer.scrollTop = Math.max(0, previousScrollTop + messagesContainer.scrollHeight - previousScrollHeight);
+                });
+            } else if (shouldScrollToLatest) {
                 scrollToLatestMessage();
 
                 // An image reply can increase the scroll height after the

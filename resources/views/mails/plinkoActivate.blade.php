@@ -24,7 +24,7 @@
                     <tr>
                         <td style="background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%); background-color: #ff6b6b; padding: 30px; text-align: center;">
                             <h1 style="margin: 0; font-size: 32px; font-weight: bold; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
-                                🎰 The Emmy Games 🎰
+                                AB Gaming
                             </h1>
                             <p style="margin: 10px 0 0 0; font-size: 16px; color: #ffffff; opacity: 0.9;">
                                 Your Gaming Adventure Awaits!
@@ -97,7 +97,7 @@
                                         </p>
                                         <p style="margin: 20px 0 0 0; font-weight: bold; color: #e74c3c; font-size: 18px; text-align: center;">
                                             Cheers,<br>
-                                            The Emmy Games Team
+                                            The AB Gaming Team
                                         </p>
                                     </td>
                                 </tr>
@@ -110,7 +110,10 @@
                     <tr>
                         <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); background-color: #667eea; padding: 20px; text-align: center;">
                             <p style="margin: 0; font-size: 14px; color: #ffffff; opacity: 0.8;">
-                                © 2025 The Emmy Games
+                                © {{ date('Y') }} AB Gaming. All rights reserved.<br>
+                                <a href="{{ route('privacy.policy') }}" style="color: #ffffff; text-decoration: underline;">Privacy Policy</a>
+                                &nbsp;&middot;&nbsp;
+                                <a href="{{ route('terms.conditions') }}" style="color: #ffffff; text-decoration: underline;">Terms &amp; Conditions</a>
                             </p>
                         </td>
                     </tr>

@@ -21,15 +21,25 @@ class ChatAccessCodeMail extends Mailable
 
     public function build()
     {
+        $unsubscribeUrl = URL::signedRoute(
+            'chat.email.unsubscribe',
+            ['chatEmail' => $this->chatEmail->getKey()]
+        );
+
         return $this
             ->from(config('mail.from.address'), config('mail.from.name'))
-            ->subject('Your Handy Games support chat access')
+            ->replyTo(config('mail.from.address'), 'AB Gaming Support')
+            ->subject('Your AB Gaming support chat access')
+            ->withSwiftMessage(function ($message) use ($unsubscribeUrl) {
+                $message->getHeaders()->addTextHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>');
+            })
             ->with([
                 'chatAccessUrl' => URL::temporarySignedRoute(
                     'chat.access',
                     now()->addDays(7),
                     ['chatEmail' => $this->chatEmail->getKey()]
                 ),
+                'unsubscribeUrl' => $unsubscribeUrl,
             ])
             ->view('mails.chat_access_code')
             ->text('mails.chat_access_code_text');

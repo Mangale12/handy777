@@ -33,5 +33,5 @@ $details = json_decode($details,'true');
        
         
         Sincerely,
-        <?php echo ($details['theme'] == 'default')?'Noor':ucfirst($details['theme']) ?> Games.
+        AB Gaming.
         @endcomponent

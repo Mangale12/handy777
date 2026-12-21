@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -135,8 +136,8 @@ class ChatController extends Controller
                 'public_key' => $data['keys']['p256dh'],
                 'auth_token' => $data['keys']['auth'],
                 'content_encoding' => $data['contentEncoding'] ?? 'aes128gcm',
-                'updated_at' => now(),
-                'created_at' => now(),
+                'updated_at' => now('UTC'),
+                'created_at' => now('UTC'),
             ]
         );
 
@@ -164,6 +165,88 @@ class ChatController extends Controller
         return response()->json([
             'session' => $this->sessionQuery()->where('s.session_id', $session->session_id)->first(),
             'messages' => $this->messageCollection($session->session_id),
+        ]);
+    }
+
+    public function updateProfile(Request $request, string $sessionId): JsonResponse
+    {
+        $session = $this->findSessionOrFail($sessionId);
+        $currentEmail = strtolower(trim((string) $session->visitor_email));
+        $data = $request->validate([
+            'full_name' => ['nullable', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150'],
+            'number' => ['nullable', 'string', 'max:50'],
+            'game_id' => ['nullable', 'string', 'max:100'],
+            'facebook_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $email = strtolower(trim($data['email']));
+        $fullName = trim((string) ($data['full_name'] ?? ''));
+        $number = trim((string) ($data['number'] ?? ''));
+        $gameId = trim((string) ($data['game_id'] ?? ''));
+        $facebookName = trim((string) ($data['facebook_name'] ?? ''));
+
+        if (Schema::hasTable('chat_emails')) {
+            $currentChatEmailId = DB::table('chat_emails')
+                ->whereRaw('LOWER(TRIM(email)) = ?', [$currentEmail])
+                ->value('id');
+            $duplicateQuery = DB::table('chat_emails')
+                ->whereRaw('LOWER(TRIM(email)) = ?', [$email]);
+            if ($currentChatEmailId) {
+                $duplicateQuery->where('id', '!=', $currentChatEmailId);
+            }
+            $duplicate = $duplicateQuery->exists();
+
+            if ($duplicate && $email !== $currentEmail) {
+                return response()->json(['message' => 'That email is already assigned to another chat account.'], 422);
+            }
+        }
+
+        DB::transaction(function () use ($session, $currentEmail, $email, $fullName, $number, $gameId, $facebookName): void {
+            if (Schema::hasTable('chat_emails')) {
+                DB::table('chat_emails')
+                    ->whereRaw('LOWER(TRIM(email)) = ?', [$currentEmail])
+                    ->update([
+                        'email' => $email,
+                        'display_name' => $fullName ?: null,
+                        'phone' => $number ?: null,
+                        'game_id' => $gameId ?: null,
+                        'facebook_name' => $facebookName ?: null,
+                        'updated_at' => now('UTC'),
+                    ]);
+            }
+
+            if (Schema::hasTable('forms')) {
+                $form = DB::table('forms')
+                    ->whereRaw('LOWER(TRIM(email)) = ?', [$currentEmail])
+                    ->orderByDesc('id')
+                    ->first();
+
+                if ($form) {
+                    DB::table('forms')
+                        ->where('id', $form->id)
+                        ->update([
+                            'full_name' => $fullName ?: null,
+                            'email' => $email,
+                            'number' => $number ?: null,
+                            'game_id' => $gameId ?: null,
+                            'facebook_name' => $facebookName ?: null,
+                        ]);
+                }
+            }
+
+            DB::table('chat_sessions')
+                ->where('session_id', $session->session_id)
+                ->update([
+                    'visitor_name' => $fullName ?: $email,
+                    'visitor_email' => $email,
+                    'last_activity' => now('UTC'),
+                ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'session' => $this->sessionQuery()->where('s.session_id', $session->session_id)->first(),
         ]);
     }
 
@@ -241,12 +324,12 @@ class ChatController extends Controller
             'sender' => 'agent',
             'status' => $status,
             'is_read' => 0,
-            'created_at' => now(),
+            'created_at' => now('UTC'),
         ], $this->currentAgentIdentity(), $messageData));
 
         DB::table('chat_sessions')
             ->where('session_id', $session->session_id)
-            ->update(['last_activity' => now()]);
+            ->update(['last_activity' => now('UTC')]);
 
         $message = $this->messageQuery()->where('m.id', $messageId)->first();
 
@@ -270,7 +353,7 @@ class ChatController extends Controller
 
         DB::table('chat_sessions')
             ->where('session_id', $session->session_id)
-            ->update(['last_activity' => now()]);
+            ->update(['last_activity' => now('UTC')]);
 
         return response()->json([
             'success' => true,
@@ -296,7 +379,7 @@ class ChatController extends Controller
             ->where('session_id', $session->session_id)
             ->update([
                 'is_blocked' => $blocked ? 1 : 0,
-                'last_activity' => now(),
+                'last_activity' => now('UTC'),
             ]);
 
         DB::table('chat_messages')->insert(array_merge([
@@ -306,7 +389,7 @@ class ChatController extends Controller
             'message' => $blocked ? 'Chat blocked by support.' : 'Chat unblocked by support.',
             'status' => 'sent',
             'is_read' => 1,
-            'created_at' => now(),
+            'created_at' => now('UTC'),
         ], $this->currentAgentIdentity()));
 
         return response()->json([
@@ -323,7 +406,7 @@ class ChatController extends Controller
             ->where('session_id', $session->session_id)
             ->update([
                 'status' => $closed ? 'closed' : 'open',
-                'last_activity' => now(),
+                'last_activity' => now('UTC'),
             ]);
 
         DB::table('chat_messages')->insert(array_merge([
@@ -333,7 +416,7 @@ class ChatController extends Controller
             'message' => $closed ? 'Chat closed by support.' : 'Chat reopened by support.',
             'status' => 'sent',
             'is_read' => 1,
-            'created_at' => now(),
+            'created_at' => now('UTC'),
         ], $this->currentAgentIdentity()));
 
         return response()->json([
@@ -355,7 +438,7 @@ class ChatController extends Controller
 
     private function sessionQuery()
     {
-        return DB::table('chat_sessions as s')
+        $query = DB::table('chat_sessions as s')
             ->select([
                 's.session_id',
                 's.visitor_name',
@@ -369,7 +452,20 @@ class ChatController extends Controller
                 's.last_activity',
                 's.last_presence',
                 's.created_at',
-            ])
+            ]);
+
+        if (Schema::hasTable('chat_emails')) {
+            $query->leftJoin('chat_emails as ce', function ($join) {
+                $join->whereRaw('LOWER(TRIM(ce.email)) = LOWER(TRIM(s.visitor_email))');
+            })->addSelect([
+                'ce.display_name as chat_display_name',
+                'ce.phone as chat_phone',
+                'ce.game_id as chat_game_id',
+                'ce.facebook_name as chat_facebook_name',
+            ]);
+        }
+
+        return $query
             ->selectSub(function ($query) {
                 $query->from('forms as f')
                     ->select('f.id')
@@ -445,7 +541,7 @@ class ChatController extends Controller
                     ->selectRaw('COUNT(*)')
                     ->whereColumn('m.session_id', 's.session_id');
             }, 'message_count')
-            ->selectRaw("(TIMESTAMPDIFF(SECOND, COALESCE(s.last_presence, s.last_activity), NOW()) < " . self::VISITOR_ONLINE_TIMEOUT . ") as visitor_online")
+            ->selectRaw("(TIMESTAMPDIFF(SECOND, COALESCE(s.last_presence, s.last_activity), UTC_TIMESTAMP()) < " . self::VISITOR_ONLINE_TIMEOUT . ") as visitor_online")
             ->orderByRaw('COALESCE(s.last_activity, s.created_at) DESC');
     }
 
@@ -476,6 +572,9 @@ class ChatController extends Controller
     private function formatMessage($message): array
     {
         $data = (array) $message;
+        if (!empty($data['created_at'])) {
+            $data['created_at'] = Carbon::parse((string) $data['created_at'], 'UTC')->toIso8601String();
+        }
         $data['file_url'] = !empty($data['file_path'])
             ? asset('public/' . ltrim($data['file_path'], '/'))
             : null;
@@ -556,7 +655,7 @@ class ChatController extends Controller
     private function visitorIsOnline($session): bool
     {
         return !empty($session->last_presence)
-            && strtotime((string) $session->last_presence) > now()->subSeconds(self::VISITOR_ONLINE_TIMEOUT)->timestamp;
+            && Carbon::parse((string) $session->last_presence, 'UTC')->timestamp > now('UTC')->subSeconds(self::VISITOR_ONLINE_TIMEOUT)->timestamp;
     }
 
     private function visitorIsViewing($session): bool
@@ -604,7 +703,7 @@ class ChatController extends Controller
         $username = (string) ($user->email ?? $user->name ?? 'admin');
         $displayName = (string) ($user->name ?? $user->email ?? 'Support Agent');
         $presence = [
-            'last_activity' => now(),
+            'last_activity' => now('UTC'),
             'is_viewing' => $sessionId ? 1 : 0,
             'is_typing' => 0,
             'viewing_session_id' => $sessionId,

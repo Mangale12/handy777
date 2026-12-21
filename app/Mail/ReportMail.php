@@ -28,7 +28,7 @@ class ReportMail extends Mailable {
     public function build() {
         $details = json_decode($this->details, true);
         $subject = '24 hour report';
-        return $this->from('noorgames@gmail.com', 'Noor Games')
+        return $this->from(config('mail.from.address'), config('mail.from.name', 'AB Gaming'))
                     ->subject($subject)
                     ->markdown('mails.report')
                     ->with([

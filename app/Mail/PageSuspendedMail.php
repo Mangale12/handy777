@@ -28,8 +28,9 @@ class PageSuspendedMail extends Mailable
 
     public function build()
     {
-        return $this->from('americangamingclub@gmail.com', 'Emmy Club')
+        return $this->from(config('mail.from.address'), config('mail.from.name', 'AB Gaming'))
                     ->subject("{$this->customerName}, our AB page has moved")
-                    ->view('mails.page-suspended');
+                    ->view('mails.page-suspended')
+                    ->text('mails.page-suspended_text');
     }
 }

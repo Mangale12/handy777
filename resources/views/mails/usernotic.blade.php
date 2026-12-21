@@ -25,7 +25,7 @@
                     [<?php echo Carbon\Carbon::now().'   ('.config('app.timezone').')'  ?>]
                     <br>
                     Sincerely,
-                    <b><?php echo ($details['theme'] == 'default')?'Handy Games':ucfirst($details['theme']) ?> Games.<b>
+                    <b>AB Gaming.</b>
                 </td>
             </tr>
         </tbody>

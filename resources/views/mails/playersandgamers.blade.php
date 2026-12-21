@@ -15,7 +15,7 @@ table {
 </head>
 <body>
 
-<h2>Noor Game "Games And Player Data" </h2>
+<h2>AB Gaming &mdash; Games and Player Data</h2>
 
 {{-- <p>Set the width of the table to 50%:</p> --}}
 {{-- <p>{{  }}</p> --}}

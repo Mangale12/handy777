@@ -78,6 +78,11 @@ Route::get('chat/request-code', [FormController::class, 'chatRequestForm'])->nam
 Route::get('chat/access/{chatEmail}', [FormController::class, 'chatAccess'])
     ->middleware('signed')
     ->name('chat.access');
+Route::get('chat/email/unsubscribe/{chatEmail}', [ChatEmailController::class, 'unsubscribe'])
+    ->middleware('signed')
+    ->name('chat.email.unsubscribe');
+Route::view('privacy-policy', 'legal.privacy')->name('privacy.policy');
+Route::view('terms-and-conditions', 'legal.terms')->name('terms.conditions');
 Route::post('chat', [FormController::class, 'chatPost'])->name('chat.submit');
 Route::post('chat/verify', [FormController::class, 'chatPost'])->name('chat.verify.submit');
 Route::post('chat/request-code', [FormController::class, 'chatRequestCode'])
@@ -402,6 +407,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/chat/push/subscribe', [App\Http\Controllers\Admin\ChatController::class, 'unsubscribePush'])->name('admin.chat.push.unsubscribe');
     Route::get('/admin/chat/{sessionId}/messages', [App\Http\Controllers\Admin\ChatController::class, 'messages'])->name('admin.chat.messages');
     Route::post('/admin/chat/{sessionId}/messages', [App\Http\Controllers\Admin\ChatController::class, 'storeMessage'])->name('admin.chat.messages.store');
+    Route::post('/admin/chat/{sessionId}/profile', [App\Http\Controllers\Admin\ChatController::class, 'updateProfile'])->name('admin.chat.profile.update');
     Route::delete('/admin/chat/{sessionId}/messages/{messageId}', [App\Http\Controllers\Admin\ChatController::class, 'destroyMessage'])->name('admin.chat.message.destroy');
     Route::post('/admin/chat/{sessionId}/read', [App\Http\Controllers\Admin\ChatController::class, 'markRead'])->name('admin.chat.read');
     Route::post('/admin/chat/{sessionId}/block', [App\Http\Controllers\Admin\ChatController::class, 'toggleBlock'])->name('admin.chat.block');

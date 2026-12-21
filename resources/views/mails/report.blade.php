@@ -138,5 +138,5 @@ Hello Admin, Nothing to report today.
 <br>
 </div>
 Sincerely,
-Noor Games.
+AB Gaming.
 @endcomponent

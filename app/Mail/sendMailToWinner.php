@@ -31,10 +31,10 @@ class sendMailToWinner extends Mailable
         $settings = GeneralSetting::first();
         $details = $this->details;
         $subject = 'Congratulations !! You have won !!';
-        $title = ($settings->theme == 'default')?'Handy777':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
         // $details= $subject;
        
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.sendMailToWinner')
                     ->with([

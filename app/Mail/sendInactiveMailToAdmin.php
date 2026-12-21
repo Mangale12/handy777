@@ -31,10 +31,10 @@ class sendInactiveMailToAdmin extends Mailable
         $settings = GeneralSetting::first();
         $details = json_decode($this->details,true);
         $subject = $details['subject'];
-        $title = ($settings->theme == 'default')?'Handy777':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
         // $details= $subject;
        
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.inactiveMailToAdmin')
                     ->with([

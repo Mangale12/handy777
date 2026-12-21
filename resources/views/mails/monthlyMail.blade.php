@@ -50,5 +50,5 @@
        
         
         Sincerely,
-        Noor Games.
+        AB Gaming.
 @endcomponent

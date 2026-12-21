@@ -37,7 +37,7 @@ class MassEmailFile extends Mailable
         //     ]);
         //$app_name = json_decode($this->data, true);
             // dd("yeyye");
-            return $this->from('americangamingclub@gmail.com', $this->data['app_name'])
+            return $this->from(config('mail.from.address'), config('mail.from.name', 'AB Gaming'))
                     ->subject($this->data['subject'])
                     ->markdown('mails.video_template')
                     ->with(['data'=>$this->data]);        

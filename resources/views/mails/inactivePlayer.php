@@ -27,7 +27,7 @@
                 
                <br><br>
                Sincerely,<br>
-               <b><?php echo ($details1['theme'] == 'default')?'Noor':ucfirst($details1['theme']) ?> Games </b>
+               <b>AB Gaming</b>
            </td>
        </tr>
      <tr style="background: #585050;color: white;display: grid;text-align: center;padding-top:10px;padding-bottom:10px;">

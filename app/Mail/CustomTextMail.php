@@ -35,9 +35,9 @@ class CustomTextMail extends Mailable
         $settings = GeneralSetting::first();
         // $details['theme'] = $settings->theme;
 
-        $title = ($settings->theme == 'default')?'Handy777':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
 
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.customMail')
                     ->with([

@@ -21,7 +21,7 @@
 
 <!-- Main Message -->
 <p style="font-size: 16px; color: #555555; line-height: 1.6;">
-    We're absolutely thrilled to announce that you've been chosen to join our exhilarating Spinner Event exclusively at Emmy Games! This is your golden ticket to potentially snag some fantastic rewards. Are you ready to take a spin?
+    You are invited to join the AB Gaming Spinner Event. Please review the event details below and use the button to continue.
 </p>
 
 <!-- Event Information -->
@@ -49,13 +49,13 @@
 
 <!-- Additional Message -->
 <p style="font-size: 16px; text-align: center; color: #555555;">
-    Best of luck, and we can’t wait to see you there! Let the games begin! 🎲
+    We hope you enjoy the event. If you did not expect this message, please contact AB Gaming support.
 </p>
 
 <!-- Signature -->
 <p style="font-size: 16px; font-weight: bold; text-align: center; color: #555555;">
     Cheers,<br>
-    The Emmy Games Team
+    The AB Gaming Team
 </p>
 
 @endcomponent

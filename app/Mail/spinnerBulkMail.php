@@ -33,11 +33,11 @@ class spinnerBulkMail extends Mailable {
             'theme' => $settings->theme
         ];
       
-        $subject = isset($this->details['subject'])?$this->details['subject']:'🌟 Get Ready to Spin and Win with Our Exclusive Event! 🎉';
+        $subject = isset($this->details['subject'])?$this->details['subject']:'AB Gaming Spinner Event Invitation';
 
-        $title = ("Emmy Games");
+        $title = config('mail.from.name', 'AB Gaming');
 
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.spinnerBulkMessage')
                     ->with([

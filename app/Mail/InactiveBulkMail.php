@@ -40,11 +40,11 @@ class InactiveBulkMail extends Mailable
             'theme' => ($settings->theme),
             'form_email' => ($data['form_email']),
         ];
-        $subject = isset($data['subject'])?$data['subject']:'Handy777 Games';
+        $subject = isset($data['subject'])?$data['subject']:'AB Gaming';
 
-        $title = ($settings->theme == 'default')?'Handy777':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
 
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.inactivePlayer')
                     ->with([

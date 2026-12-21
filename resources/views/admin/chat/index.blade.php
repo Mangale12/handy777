@@ -131,8 +131,6 @@
         }
 
         .top-action svg { width: 24px; height: 24px; }
-        .profile-link { display: block; }
-        .profile-avatar { width: 49px; height: 49px; font-size: 18px; }
 
         .workspace {
             display: grid;
@@ -310,6 +308,14 @@
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
         .status-dot.offline { background: #94a3b8; }
         .chat-actions { display: flex; min-width: 0; align-items: center; margin-left: auto; gap: 8px; }
+        .mobile-chat-actions { position: relative; display: none; }
+        .mobile-chat-actions-menu { position: absolute; top: calc(100% + 7px); right: 0; z-index: 50; min-width: 190px; padding: 6px; border: 1px solid var(--line); border-radius: 11px; background: #fff; box-shadow: 0 12px 28px rgba(15, 23, 42, .18); }
+        .mobile-chat-actions-menu[hidden] { display: none; }
+        .mobile-chat-action-item { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 10px; border: 0; border-radius: 7px; color: #334155; background: transparent; font-size: 12px; font-weight: 700; text-align: left; }
+        .mobile-chat-action-item:hover { color: var(--blue); background: var(--blue-soft); }
+        .mobile-chat-action-item.danger { color: #b42318; }
+        .mobile-chat-action-item.danger:hover { background: #fff1f0; }
+        .mobile-chat-action-item svg { width: 16px; height: 16px; flex: 0 0 auto; }
         .header-button { display: inline-flex; height: 36px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid #dbe3ef; border-radius: 8px; color: #475569; background: #f8fafc; font-size: 12px; font-weight: 700; white-space: nowrap; }
         .header-button:hover { border-color: #93c5fd; color: var(--blue); background: var(--blue-soft); }
         .header-button.danger { border-color: #fee2e2; color: #b42318; background: #fff7f7; }
@@ -327,13 +333,6 @@
             background: transparent;
         }
         .chat-action:hover { background: var(--blue-soft); }
-
-        .conversation-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #fbfcfe; }
-        .summary-item { min-width: 0; padding: 10px 15px 9px; border-right: 1px solid var(--line); text-align: center; }
-        .summary-item:last-child { border-right: 0; }
-        .summary-item strong, .summary-item span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .summary-item strong { color: #172033; font-size: 18px; line-height: 1.1; }
-        .summary-item span { margin-top: 3px; color: #8a95a8; font-size: 11px; }
 
         .messages { flex: 1; min-height: 0; overflow-y: auto; padding: 21px clamp(20px, 4vw, 70px) 28px; background: linear-gradient(#fff, #fcfdff); }
         .day-divider { margin: 0 auto 23px; color: #606c81; text-align: center; font-size: 16px; }
@@ -476,6 +475,19 @@
         .profile-name { margin: 17px 0 5px; color: #101828; font-size: 29px; letter-spacing: -.04em; }
         .profile-status { color: #657086; font-size: 18px; }
         .profile-email { max-width: 100%; margin: 5px 0 0; overflow: hidden; color: #8a95a8; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+        .profile-edit-panel { margin: 0 21px 18px; padding: 14px; border: 1px solid #dbeafe; border-radius: 14px; background: #f8fbff; }
+        .profile-edit-panel[hidden] { display: none; }
+        .profile-edit-panel h3 { margin: 0 0 11px; color: var(--blue); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+        .profile-edit-field { display: block; margin-top: 9px; color: #667085; font-size: 11px; font-weight: 700; }
+        .profile-edit-field:first-of-type { margin-top: 0; }
+        .profile-edit-field input { display: block; width: 100%; height: 34px; margin-top: 4px; padding: 0 9px; border: 1px solid #cbd5e1; border-radius: 7px; outline: 0; color: var(--ink); background: #fff; font-size: 12px; }
+        .profile-edit-field input:focus { border-color: #93c5fd; box-shadow: 0 0 0 2px #dbeafe; }
+        .profile-edit-actions { display: flex; gap: 7px; margin-top: 12px; }
+        .profile-edit-actions button { flex: 1; min-height: 32px; padding: 0 9px; border: 1px solid #cbd5e1; border-radius: 7px; color: #475569; background: #fff; font-size: 12px; font-weight: 700; }
+        .profile-edit-actions button.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+        .profile-edit-actions button:hover { border-color: #93c5fd; color: var(--blue); background: var(--blue-soft); }
+        .profile-edit-actions button.primary:hover { color: #fff; background: var(--blue-dark); }
+        .profile-edit-actions button:disabled { cursor: wait; opacity: .6; }
         .form-details { margin: 0 21px 18px; padding: 14px; border: 1px solid #dbeafe; border-radius: 14px; background: #f8fbff; }
         .form-details h3 { margin: 0 0 11px; color: #1877f2; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
         .form-detail { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #e4efff; color: #667085; font-size: 12px; }
@@ -517,7 +529,7 @@
                 box-shadow: -8px 0 28px rgba(15, 23, 42, .12);
             }
             .top-actions { padding-right: 13px; }
-            .top-actions .top-action:not(.active), .profile-link { display: none; }
+            .top-actions .top-action:not(.active) { display: none; }
             .main-nav { gap: 10px; }
             .header-button { width: 38px; padding: 0; justify-content: center; }
             .header-button span { display: none; }
@@ -534,8 +546,6 @@
             .top-actions { position: absolute; top: 0; right: 8px; height: 70px; gap: 4px; padding: 0; }
             .top-actions .top-action { width: 42px; height: 42px; }
             .top-actions .top-action:not(.active) { display: grid; }
-            .profile-link { display: block; }
-            .profile-avatar { width: 42px; height: 42px; font-size: 16px; }
             .sidebar { min-height: 0; height: 100%; border-right: 0; }
             /* On phones the conversation is a full-screen layer above the list.
                Keep it mounted so direct links with ?session=... also open
@@ -569,10 +579,11 @@
             .chat-name { font-size: 16px; }
             .chat-meta { gap: 5px; margin-top: 4px; font-size: 11px; }
             .chat-actions { flex: 0 0 auto; gap: 1px; }
-            .chat-actions .header-button, .chat-actions .chat-action { width: 32px; height: 34px; padding: 0; justify-content: center; }
-            .chat-actions .header-button svg, .chat-actions .chat-action svg { width: 18px; height: 18px; }
-            .chat-actions .header-button.danger { display: none; }
-            .chat-actions .header-button span { display: none; }
+            .chat-actions .header-button { display: none; }
+            .chat-actions .chat-action { width: 32px; height: 34px; padding: 0; justify-content: center; }
+            .chat-actions .chat-action svg { width: 18px; height: 18px; }
+            .mobile-chat-actions { display: block; }
+            .mobile-chat-actions .chat-action { display: grid; }
             .search-row { gap: 6px; }
             .search-submit { width: 42px; padding: 0; font-size: 0; }
             .search-submit svg { width: 18px; height: 18px; }
@@ -673,9 +684,6 @@
             <button id="notification-button" class="top-action" type="button" title="Enable chat notifications" aria-label="Enable chat notifications" aria-pressed="false">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"></path></svg>
             </button>
-            <a class="profile-link" href="{{ route('logout') }}" title="Log out">
-                <span class="avatar profile-avatar tone-2">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
-            </a>
         </div>
     </header>
 
@@ -734,7 +742,7 @@
                     <span id="chat-avatar" class="avatar"></span>
                     <div class="chat-title">
                         <h2 id="chat-name" class="chat-name"></h2>
-                        <div class="chat-meta"><span id="chat-meta-ip">IP not recorded</span><span aria-hidden="true">·</span><span id="chat-meta-started"></span></div>
+                        <div class="chat-meta"><span id="chat-meta-ip">IP not recorded</span></div>
                     </div>
                     <div class="chat-actions">
                         <button id="session-id-button" class="header-button" type="button" title="Copy session ID"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path stroke-linecap="round" d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Session ID</span></button>
@@ -744,14 +752,21 @@
                         <button id="destroy-button" class="header-button danger" type="button" title="Destroy chat" aria-label="Destroy chat"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5"></path></svg><span>Destroy</span></button>
                         <button id="block-button" class="header-button danger" type="button" title="Block chat" aria-label="Block chat"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" d="m5.7 5.7 12.6 12.6"></path></svg><span>Block Chat</span></button>
                         <button id="close-button" class="header-button danger" type="button" title="Close chat" aria-label="Close chat"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M5 12h14M13 6l6 6-6 6"></path></svg><span>Close Chat</span></button>
+                        <div class="mobile-chat-actions">
+                            <button id="mobile-chat-actions-button" class="chat-action" type="button" title="More chat actions" aria-label="More chat actions" aria-expanded="false" aria-controls="mobile-chat-actions-menu"><svg fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+                            <div id="mobile-chat-actions-menu" class="mobile-chat-actions-menu" hidden>
+                                <button class="mobile-chat-action-item" type="button" data-mobile-action="session-id"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path stroke-linecap="round" d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Copy session ID</span></button>
+                                <button class="mobile-chat-action-item" type="button" data-mobile-action="search"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"></circle><path stroke-linecap="round" d="m16 16 4.5 4.5"></path></svg><span>Search conversation</span></button>
+                                <button class="mobile-chat-action-item" type="button" data-mobile-action="call"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5.5 4.5 8 3l3 5-2.3 1.8a14.3 14.3 0 0 0 5.5 5.5L16 13l5 3-1.5 2.5a2.5 2.5 0 0 1-2.8 1.2A17.8 17.8 0 0 1 4.3 7.3 2.5 2.5 0 0 1 5.5 4.5Z"></path></svg><span>Call visitor</span></button>
+                                <button class="mobile-chat-action-item" type="button" data-mobile-action="video"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="6" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="m15.5 10 5-3v10l-5-3"></path></svg><span>Video call</span></button>
+                                <button class="mobile-chat-action-item danger" type="button" data-mobile-action="destroy"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M9 7V4h6v3m-8 0 1 13h8l-1-13M10 11v5M14 11v5"></path></svg><span>Destroy chat</span></button>
+                                <button class="mobile-chat-action-item danger" type="button" data-mobile-action="block"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" d="m5.7 5.7 12.6 12.6"></path></svg><span>Block chat</span></button>
+                                <button class="mobile-chat-action-item danger" type="button" data-mobile-action="close"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M5 12h14M13 6l6 6-6 6"></path></svg><span>Close chat</span></button>
+                            </div>
+                        </div>
                         <button id="details-toggle" class="chat-action" type="button" title="Show conversation details" aria-label="Show conversation details" aria-expanded="false"><svg width="23" height="23" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" d="M12 10.5v5M12 7.5h.01"></path></svg></button>
                     </div>
                 </header>
-                <div class="conversation-summary" aria-label="Conversation summary">
-                    <div class="summary-item"><strong id="summary-messages">0</strong><span>Messages</span></div>
-                    <div class="summary-item"><strong id="summary-ip">—</strong><span>IP Address</span></div>
-                    <div class="summary-item"><strong id="summary-started">—</strong><span>Started</span></div>
-                </div>
                 <div id="error" class="error" role="alert"></div>
                 <div id="message-search" class="message-search" hidden>
                     <input id="message-search-input" type="search" placeholder="Search in this conversation..." autocomplete="off">
@@ -796,6 +811,18 @@
                     <div id="profile-status" class="profile-status"></div>
                     <p id="profile-email" class="profile-email"></p>
                 </section>
+                <section id="profile-edit-panel" class="profile-edit-panel" hidden>
+                    <h3>Edit player profile</h3>
+                    <label class="profile-edit-field">Full name<input id="profile-edit-name" type="text" maxlength="100" autocomplete="name"></label>
+                    <label class="profile-edit-field">Email<input id="profile-edit-email" type="email" maxlength="150" autocomplete="email" required></label>
+                    <label class="profile-edit-field">Phone<input id="profile-edit-number" type="text" maxlength="50" autocomplete="tel"></label>
+                    <label class="profile-edit-field">Game ID<input id="profile-edit-game-id" type="text" maxlength="100"></label>
+                    <label class="profile-edit-field">Facebook name<input id="profile-edit-facebook" type="text" maxlength="100"></label>
+                    <div class="profile-edit-actions">
+                        <button id="profile-edit-cancel" type="button">Cancel</button>
+                        <button id="profile-edit-save" class="primary" type="button">Save changes</button>
+                    </div>
+                </section>
                 <section class="form-details" aria-label="Registration form details">
                     <h3>Form details</h3>
                     <div class="form-detail"><span>Form ID</span><strong id="form-id">—</strong></div>
@@ -807,7 +834,7 @@
                     <div class="form-detail"><span>Balance</span><strong id="form-balance">—</strong></div>
                 </section>
                 <section class="details-actions" aria-label="Conversation actions">
-                    <button class="detail-action" type="button"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"></circle><path stroke-linecap="round" d="M5.5 19c.5-3.2 2.7-5 6.5-5s6 1.8 6.5 5"></path></svg><span>View Profile</span></button>
+                    <button id="detail-edit-profile-button" class="detail-action" type="button"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"></circle><path stroke-linecap="round" d="M5.5 19c.5-3.2 2.7-5 6.5-5s6 1.8 6.5 5"></path></svg><span>Edit Profile</span></button>
                     <button id="detail-search-button" class="detail-action" type="button"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"></circle><path stroke-linecap="round" d="m16 16 4.5 4.5"></path></svg><span>Search in Conversation</span></button>
                     <button class="detail-action" type="button"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"></path></svg><span>Mute Notifications</span></button>
                     <button id="detail-block-button" class="detail-action" type="button"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" d="m5.7 5.7 12.6 12.6"></path></svg><span id="detail-block-label">Block</span></button>
@@ -856,6 +883,7 @@
         sessions: @json(route('admin.chat.sessions')),
         messages: @json(route('admin.chat.messages', ['sessionId' => '__SESSION__'])),
         store: @json(route('admin.chat.messages.store', ['sessionId' => '__SESSION__'])),
+        profile: @json(route('admin.chat.profile.update', ['sessionId' => '__SESSION__'])),
         quickQuestions: @json(route('admin.chat.quick-questions')),
         quickQuestionCreate: @json(route('admin.chat-quick-questions.create')),
         messageDelete: @json(route('admin.chat.message.destroy', ['sessionId' => '__SESSION__', 'messageId' => '__MESSAGE__'])),
@@ -881,6 +909,8 @@
     const settingsPanel = document.getElementById('settings-panel');
     const chatMoreButton = document.getElementById('chat-more-button');
     const chatMoreMenu = document.getElementById('chat-more-menu');
+    const mobileChatActionsButton = document.getElementById('mobile-chat-actions-button');
+    const mobileChatActionsMenu = document.getElementById('mobile-chat-actions-menu');
     const sessionIdButton = document.getElementById('session-id-button');
     const destroyButton = document.getElementById('destroy-button');
     const blockButton = document.getElementById('block-button');
@@ -905,6 +935,15 @@
     const detailsToggle = document.getElementById('details-toggle');
     const detailsClose = document.getElementById('details-close');
     const detailSearchButton = document.getElementById('detail-search-button');
+    const detailEditProfileButton = document.getElementById('detail-edit-profile-button');
+    const profileEditPanel = document.getElementById('profile-edit-panel');
+    const profileEditName = document.getElementById('profile-edit-name');
+    const profileEditEmail = document.getElementById('profile-edit-email');
+    const profileEditNumber = document.getElementById('profile-edit-number');
+    const profileEditGameId = document.getElementById('profile-edit-game-id');
+    const profileEditFacebook = document.getElementById('profile-edit-facebook');
+    const profileEditCancel = document.getElementById('profile-edit-cancel');
+    const profileEditSave = document.getElementById('profile-edit-save');
     const messageSearch = document.getElementById('message-search');
     const messageSearchInput = document.getElementById('message-search-input');
     const messageSearchStatus = document.getElementById('message-search-status');
@@ -936,10 +975,19 @@
         return `tone-${String(name || '').split('').reduce((sum, character) => sum + character.charCodeAt(0), 0) % 6}`;
     }
 
+    function parseChatDate(value) {
+        const raw = String(value ?? '').trim();
+        if (!raw) return null;
+        const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T');
+        const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
+        const date = new Date(hasTimezone ? normalized : `${normalized}Z`);
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
     function timeAgo(value) {
         if (!value) return '';
-        const date = new Date(String(value).replace(' ', 'T'));
-        if (Number.isNaN(date.getTime())) return '';
+        const date = parseChatDate(value);
+        if (!date) return '';
         const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
         if (seconds < 60) return 'now';
         if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
@@ -950,8 +998,8 @@
 
     function fullTime(value) {
         if (!value) return '';
-        const date = new Date(String(value).replace(' ', 'T'));
-        return Number.isNaN(date.getTime()) ? '' : date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        const date = parseChatDate(value);
+        return date ? date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
     }
 
     function visitorIsOnline(session) {
@@ -961,14 +1009,14 @@
         }
 
         if (!session.last_presence) return false;
-        const date = new Date(String(session.last_presence).replace(' ', 'T'));
-        return !Number.isNaN(date.getTime()) && Date.now() - date.getTime() < 60000;
+        const date = parseChatDate(session.last_presence);
+        return Boolean(date) && Date.now() - date.getTime() < 60000;
     }
 
     function dateOnly(value) {
         if (!value) return '';
-        const date = new Date(String(value).replace(' ', 'T'));
-        return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString();
+        const date = parseChatDate(value);
+        return date ? date.toLocaleDateString() : '';
     }
 
     function primeNotificationAudio() {
@@ -1163,11 +1211,17 @@
             || String(session.last_message || '').toLowerCase().includes(search));
     }
 
-    function renderSessions() {
+    function renderSessions({ preserveScroll = true } = {}) {
         if (state.settingsOpen) return;
+        const previousScrollTop = preserveScroll ? list.scrollTop : 0;
+        const restoreScroll = () => {
+            if (!preserveScroll) return;
+            list.scrollTop = Math.min(previousScrollTop, Math.max(0, list.scrollHeight - list.clientHeight));
+        };
         const visible = filteredSessions();
         if (!visible.length) {
             list.innerHTML = '<div class="empty-list">No conversations found.</div>';
+            restoreScroll();
             return;
         }
 
@@ -1177,7 +1231,7 @@
             const preview = session.last_message_type === 'image'
                 ? 'Photo'
                 : (session.last_message_type === 'file' ? 'File attachment' : (session.last_message || 'No messages yet'));
-            const displayName = session.form_full_name || session.visitor_name || 'Visitor';
+            const displayName = session.form_full_name || session.visitor_name || session.chat_display_name || 'Visitor';
             const online = visitorIsOnline(session);
             const presence = online
                 ? (Number(session.is_viewing) ? 'Viewing' : 'Online')
@@ -1190,6 +1244,7 @@
                 ${unread ? `<span class="unread-count">${Number(session.unread_count) > 99 ? '99+' : Number(session.unread_count)}</span>` : ''}
             </button>`;
         }).join('');
+        restoreScroll();
 
         list.querySelectorAll('[data-session-id]').forEach(button => {
             button.addEventListener('click', () => openSession(button.dataset.sessionId));
@@ -1504,16 +1559,12 @@
     function renderChatHeader(session) {
         const online = visitorIsOnline(session);
         const avatar = document.getElementById('chat-avatar');
-        const displayName = session.form_full_name || session.visitor_name || 'Visitor';
-        const phoneNumber = String(session.form_number || '').trim();
+        const displayName = session.form_full_name || session.visitor_name || session.chat_display_name || 'Visitor';
+        const phoneNumber = String(session.form_number || session.chat_phone || '').trim();
         avatar.className = `avatar ${avatarTone(displayName)}`;
         avatar.textContent = initials(displayName);
         document.getElementById('chat-name').textContent = displayName;
         document.getElementById('chat-meta-ip').textContent = session.ip_address || 'IP not recorded';
-        document.getElementById('chat-meta-started').textContent = session.created_at ? `Started ${timeAgo(session.created_at)}` : 'Start date unavailable';
-        document.getElementById('summary-messages').textContent = session.message_count ?? state.messages.length;
-        document.getElementById('summary-ip').textContent = session.ip_address || 'Not recorded';
-        document.getElementById('summary-started').textContent = session.created_at ? dateOnly(session.created_at) : '—';
         const blockButtonLabel = blockButton.querySelector('span');
         if (blockButtonLabel) blockButtonLabel.textContent = Number(session.is_blocked) ? 'Unblock Chat' : 'Block Chat';
         detailBlockLabel.textContent = Number(session.is_blocked) ? 'Unblock' : 'Block';
@@ -1535,24 +1586,79 @@
         document.getElementById('detail-created').textContent = session.created_at ? `Started ${fullTime(session.created_at)}` : '';
         document.getElementById('form-id').textContent = session.form_id || 'Not matched';
         document.getElementById('form-ip').textContent = session.ip_address || 'Not recorded';
-        document.getElementById('form-number').textContent = session.form_number || '—';
-        document.getElementById('form-game-id').textContent = session.form_game_id || '—';
-        document.getElementById('form-facebook').textContent = session.form_facebook_name || '—';
+        document.getElementById('form-number').textContent = session.form_number || session.chat_phone || '—';
+        document.getElementById('form-game-id').textContent = session.form_game_id || session.chat_game_id || '—';
+        document.getElementById('form-facebook').textContent = session.form_facebook_name || session.chat_facebook_name || '—';
         document.getElementById('form-mail').textContent = session.form_mail || '—';
         document.getElementById('form-balance').textContent = session.form_balance ?? '—';
     }
 
-    function renderMessages() {
+    function setProfileEditOpen(open) {
+        const isOpen = Boolean(open && state.activeId && sessionFor());
+        profileEditPanel.hidden = !isOpen;
+        detailEditProfileButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (!isOpen) return;
+
+        const session = sessionFor();
+        profileEditName.value = session.form_full_name || session.visitor_name || session.chat_display_name || '';
+        profileEditEmail.value = session.visitor_email || '';
+        profileEditNumber.value = session.form_number || session.chat_phone || '';
+        profileEditGameId.value = session.form_game_id || session.chat_game_id || '';
+        profileEditFacebook.value = session.form_facebook_name || session.chat_facebook_name || '';
+        profileEditName.focus();
+    }
+
+    async function savePlayerProfile() {
+        if (!state.activeId || !profileEditEmail.reportValidity()) return;
+
+        profileEditSave.disabled = true;
+        setError();
+        try {
+            const response = await fetch(urls.profile.replace('__SESSION__', encodeURIComponent(state.activeId)), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    full_name: profileEditName.value.trim(),
+                    email: profileEditEmail.value.trim(),
+                    number: profileEditNumber.value.trim(),
+                    game_id: profileEditGameId.value.trim(),
+                    facebook_name: profileEditFacebook.value.trim(),
+                }),
+            });
+            const data = await readJsonResponse(response, 'The player profile could not be updated.');
+            if (data.session) {
+                updateActiveSession(data.session);
+                renderChatHeader(data.session);
+                renderSessions();
+            }
+            setProfileEditOpen(false);
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            profileEditSave.disabled = false;
+        }
+    }
+
+    function renderMessages({ scrollToBottom = null } = {}) {
+        const previousScrollTop = messages.scrollTop;
+        const distanceFromBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight;
+        const wasNearBottom = messages.scrollHeight === 0 || distanceFromBottom <= 120;
+        const shouldScrollToBottom = scrollToBottom === true || (scrollToBottom !== false && wasNearBottom);
+
         messages.innerHTML = '';
-        document.getElementById('summary-messages').textContent = state.messages.length;
         if (!state.messages.length) {
             messages.innerHTML = '<div class="empty-list">No messages in this conversation yet.</div>';
             return;
         }
 
         const firstMessage = state.messages[0];
-        const firstDate = firstMessage.created_at ? new Date(String(firstMessage.created_at).replace(' ', 'T')) : null;
-        if (firstDate && !Number.isNaN(firstDate.getTime())) {
+        const firstDate = firstMessage.created_at ? parseChatDate(firstMessage.created_at) : null;
+        if (firstDate) {
             const divider = document.createElement('div');
             divider.className = 'day-divider';
             divider.textContent = firstDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -1682,12 +1788,21 @@
             row.appendChild(content);
             messages.appendChild(row);
         });
-        messages.scrollTop = messages.scrollHeight;
+
+        // Refreshes happen in the background while the agent may be reading
+        // older messages. Only follow the newest message when the agent was
+        // already at the bottom; otherwise keep the exact reading position.
+        if (shouldScrollToBottom) {
+            messages.scrollTop = messages.scrollHeight;
+        } else {
+            messages.scrollTop = Math.min(previousScrollTop, Math.max(0, messages.scrollHeight - messages.clientHeight));
+        }
         if (state.messageSearch.matches.length) highlightMessageSearchMatch();
     }
 
     function setDetailsOpen(open) {
         state.detailsOpen = Boolean(open && state.activeId);
+        if (!state.detailsOpen) setProfileEditOpen(false);
         workspace.classList.toggle('details-open', state.detailsOpen);
         detailsPanel.setAttribute('aria-hidden', state.detailsOpen ? 'false' : 'true');
         detailsEmpty.hidden = state.detailsOpen;
@@ -1850,7 +1965,7 @@
             fileInput.value = '';
             renderAttachmentPreview();
             state.messages.push(data.message);
-            renderMessages();
+            renderMessages({ scrollToBottom: true });
             await refreshSessions();
         } catch (error) {
             setError(error.message);
@@ -1961,7 +2076,7 @@
         state.search = event.target.value;
         state.searchResultsLoaded = false;
         setError();
-        renderSessions();
+        renderSessions({ preserveScroll: false });
         clearTimeout(searchTimer);
         searchTimer = setTimeout(refreshSessions, 250);
     });
@@ -1978,10 +2093,37 @@
         chatMoreMenu.hidden = !open;
         chatMoreButton.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    mobileChatActionsButton.addEventListener('click', event => {
+        event.stopPropagation();
+        const open = mobileChatActionsMenu.hidden;
+        mobileChatActionsMenu.hidden = !open;
+        mobileChatActionsButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    mobileChatActionsMenu.addEventListener('click', event => {
+        const item = event.target.closest('[data-mobile-action]');
+        if (!item) return;
+
+        mobileChatActionsMenu.hidden = true;
+        mobileChatActionsButton.setAttribute('aria-expanded', 'false');
+        const actions = {
+            'session-id': sessionIdButton,
+            search: headerSearchButton,
+            call: callButton,
+            video: videoButton,
+            destroy: destroyButton,
+            block: blockButton,
+            close: closeButton,
+        };
+        actions[item.dataset.mobileAction]?.click();
+    });
     document.addEventListener('click', event => {
         if (!chatMoreMenu.contains(event.target) && event.target !== chatMoreButton) {
             chatMoreMenu.hidden = true;
             chatMoreButton.setAttribute('aria-expanded', 'false');
+        }
+        if (!mobileChatActionsMenu.contains(event.target) && event.target !== mobileChatActionsButton) {
+            mobileChatActionsMenu.hidden = true;
+            mobileChatActionsButton.setAttribute('aria-expanded', 'false');
         }
     });
     document.querySelectorAll('.chat-tab').forEach(tab => tab.addEventListener('click', () => {
@@ -1997,6 +2139,9 @@
     }));
     detailsToggle.addEventListener('click', () => setDetailsOpen(!state.detailsOpen));
     detailsClose.addEventListener('click', () => setDetailsOpen(false));
+    detailEditProfileButton.addEventListener('click', () => setProfileEditOpen(profileEditPanel.hidden));
+    profileEditCancel.addEventListener('click', () => setProfileEditOpen(false));
+    profileEditSave.addEventListener('click', savePlayerProfile);
     mobileBackButton.addEventListener('click', () => {
         setDetailsOpen(false);
         setChatOpen(false);

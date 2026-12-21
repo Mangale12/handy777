@@ -33,10 +33,9 @@ class SameDeviceMail extends Mailable
         //$details= $subject;
         //dd($details,$subject);
         $settings = GeneralSetting::first();
-       $title = ($settings->theme == 'default')?'Handy':ucwords($settings->theme);
+       $title = config('mail.from.name', 'AB Gaming');
 
-        // return $this->from('noorgames@gmail.com', 'Noor Games')
-        return $this->from('americangamingclub@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.same_device_alert')
                     ->with([

@@ -121,7 +121,7 @@ class GamersAndPlayers extends Mailable
                 if($type == 'above-'.$limit_amount){
 
                     if($b['totals']['load']  >= $limit_amount){
-                        $form['subject'] = 'Noor Games - Eligible For Spinner';
+                        $form['subject'] = 'AB Gaming - Eligible for Spinner';
                         try
                             {
                                 // if(!(in_array($input['email'],$array))){
@@ -138,7 +138,7 @@ class GamersAndPlayers extends Mailable
                     }
                 }elseif($type == 'below-'.$limit_amount){
                     // if($b['totals']['load']  <  $limit_amount){
-                    //     $form['subject'] = 'Noor Games - Spinner';
+                    //     $form['subject'] = 'AB Gaming - Spinner';
                     //     $form['load-remaining'] = $limit_amount - $b['totals']['load'];
 
                     //     try
@@ -161,7 +161,7 @@ class GamersAndPlayers extends Mailable
                     // $limit_2 = $limit_amount;
                     // if($b['totals']['load']  >= $limit_1){
                     //     if($b['totals']['load']  < $limit_2){
-                    //         $form['subject'] = 'Noor Games - Almost Eligible For Spinner';
+                    //         $form['subject'] = 'AB Gaming - Almost Eligible for Spinner';
                     //         $form['load-remaining'] = $limit_amount - $b['totals']['load'];
 
                     //         try
@@ -212,7 +212,7 @@ class GamersAndPlayers extends Mailable
         $details = Form::whereBetween('created_at',[$secondDate,$firstDate])->get();
         $load_balance = json_decode($this->data,true);// $details = Form::get();
         $subject = "Forms Details";
-        return $this->from('americangamingclub@gmail.com', 'Handy777 Games')
+        return $this->from(config('mail.from.address'), config('mail.from.name', 'AB Gaming'))
                     ->subject($subject)
                     ->markdown('mails.playersandgamers')
                     ->with(['load_balance'=>$load_balance]);

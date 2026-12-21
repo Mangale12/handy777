@@ -37,9 +37,9 @@ class monthlyMail extends Mailable
         $settings = GeneralSetting::first();
         // $details['theme'] = $settings->theme;
 
-        $title = ($settings->theme == 'default')?'Noor':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
 
-        return $this->from('noorgames@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.monthlyMail')
                     ->with([

@@ -34,9 +34,9 @@ class UnsubscribeMail extends Mailable
         $subject = $details['subject'];
 
         $settings = GeneralSetting::first();
-        $title = ($settings->theme == 'default')?'Noor':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
 
-        return $this->from('noorgames@gmail.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.unsub')
                     ->with([

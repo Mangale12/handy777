@@ -57,6 +57,48 @@
 
     <script>
         window.addEventListener('load', function () {
+            $(document).on('submit', '.chat-email-send-form', function (event) {
+                event.preventDefault();
+
+                var form = this;
+                var email = form.getAttribute('data-email') || 'this email address';
+
+                Swal.fire({
+                    title: 'Send chat access email?',
+                    text: 'Send the AB Gaming support access email to ' + email + '?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, send email',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#246bfe',
+                    cancelButtonColor: '#6b7280',
+                    reverseButtons: true
+                }).then(function (result) {
+                    if (result.isConfirmed) form.submit();
+                });
+            });
+
+            $(document).on('submit', '.chat-email-delete-form', function (event) {
+                event.preventDefault();
+
+                var form = this;
+                var email = form.getAttribute('data-email') || 'this email address';
+
+                Swal.fire({
+                    title: 'Delete chat email?',
+                    text: 'Remove ' + email + ' from the allowed chat-email list?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete it',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6b7280',
+                    reverseButtons: true
+                }).then(function (result) {
+                    if (result.isConfirmed) form.submit();
+                });
+            });
+
             $('#chat-emails-table').DataTable({
                 processing: true,
                 serverSide: true,

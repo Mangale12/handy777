@@ -18,7 +18,10 @@ class PlinkoActivateMail extends Mailable
 
     public function build()
     {
-        return $this->markdown('mails.plinkoActivate')
+        return $this
+            ->from(config('mail.from.address'), config('mail.from.name', 'AB Gaming'))
+            ->subject('Your AB Gaming event invitation')
+            ->markdown('mails.plinkoActivate')
             ->with('details1', $this->data); // Pass data to view
     }
 }

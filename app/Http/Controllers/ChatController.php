@@ -101,8 +101,8 @@ class ChatController extends Controller
                     'visitor_email' => $email,
                     'browser_fp' => $data['fp'],
                     'ip_address' => $request->ip(),
-                    'last_presence' => now(),
-                    'last_activity' => now(),
+                    'last_presence' => now('UTC'),
+                    'last_activity' => now('UTC'),
                 ]);
             $this->touchChatEmail($email);
 
@@ -125,9 +125,9 @@ class ChatController extends Controller
             'is_blocked' => 0,
             'is_viewing' => 1,
             'is_typing' => 0,
-            'last_activity' => now(),
-            'last_presence' => now(),
-            'created_at' => now(),
+            'last_activity' => now('UTC'),
+            'last_presence' => now('UTC'),
+            'created_at' => now('UTC'),
         ]);
         $this->touchChatEmail($email);
 
@@ -209,7 +209,7 @@ class ChatController extends Controller
                     'phone' => $number ?: null,
                     'game_id' => $gameId ?: null,
                     'facebook_name' => $facebookName ?: null,
-                    'updated_at' => now(),
+                    'updated_at' => now('UTC'),
                 ]);
 
             if ($form) {
@@ -227,7 +227,7 @@ class ChatController extends Controller
                 ->update([
                     'visitor_name' => $fullName ?: $email,
                     'visitor_email' => $email,
-                    'last_activity' => now(),
+                    'last_activity' => now('UTC'),
                 ]);
         });
 
@@ -381,14 +381,14 @@ class ChatController extends Controller
             'sender' => 'visitor',
             'status' => $status,
             'is_read' => 0,
-            'created_at' => now(),
+            'created_at' => now('UTC'),
         ], $message));
 
         DB::table('chat_sessions')
             ->where('session_id', $session->session_id)
             ->update([
-                'last_activity' => now(),
-                'last_presence' => now(),
+                'last_activity' => now('UTC'),
+                'last_presence' => now('UTC'),
                 'is_read' => 0,
             ]);
 
@@ -405,7 +405,7 @@ class ChatController extends Controller
                     'message' => $autoReply,
                     'status' => 'sent',
                     'is_read' => 0,
-                    'created_at' => now(),
+                    'created_at' => now('UTC'),
                 ];
 
                 if ($optionImagePath) {
@@ -417,7 +417,7 @@ class ChatController extends Controller
 
                 DB::table('chat_sessions')
                     ->where('session_id', $session->session_id)
-                    ->update(['last_activity' => now()]);
+                    ->update(['last_activity' => now('UTC')]);
             }
         }
 
@@ -477,7 +477,7 @@ class ChatController extends Controller
 
         DB::table('chat_sessions')
             ->where('session_id', $session->session_id)
-            ->update(['last_presence' => now()]);
+            ->update(['last_presence' => now('UTC')]);
 
         $messagesQuery = $this->messageQuery()
             ->where('m.session_id', $session->session_id)
@@ -502,6 +502,13 @@ class ChatController extends Controller
         if ($since === 0) {
             $messages = $messages->reverse()->values();
         }
+        $hasMore = false;
+        if ($limit > 0 && $since === 0 && $messages->isNotEmpty()) {
+            $hasMore = DB::table('chat_messages')
+                ->where('session_id', $session->session_id)
+                ->where('id', '<', $messages->first()->id)
+                ->exists();
+        }
         $messages = $messages->map(fn ($message) => $this->formatMessage($message));
 
         // Status changes do not change a message's id, so they must be sent
@@ -519,6 +526,7 @@ class ChatController extends Controller
 
         return response()->json([
             'messages' => $messages,
+            'has_more' => $hasMore,
             'status_updates' => $statusUpdates,
             'session' => $freshSession,
             'agent' => [
@@ -551,7 +559,7 @@ class ChatController extends Controller
 
         DB::table('chat_sessions')
             ->where('session_id', $session->session_id)
-            ->update(['last_activity' => now()]);
+            ->update(['last_activity' => now('UTC')]);
 
         return response()->json([
             'success' => true,
@@ -594,7 +602,7 @@ class ChatController extends Controller
             }
 
             if ($lastMessage
-                && Carbon::parse($lastMessage->created_at)->gt(now()->subHours(self::INACTIVITY_GREETING_HOURS))) {
+                && Carbon::parse($lastMessage->created_at, 'UTC')->gt(now('UTC')->subHours(self::INACTIVITY_GREETING_HOURS))) {
                 return;
             }
 
@@ -605,12 +613,12 @@ class ChatController extends Controller
                 'message' => 'How can I help you?',
                 'status' => 'sent',
                 'is_read' => 0,
-                'created_at' => now(),
+                'created_at' => now('UTC'),
             ]);
 
             DB::table('chat_sessions')
                 ->where('session_id', $lockedSession->session_id)
-                ->update(['last_activity' => now()]);
+                ->update(['last_activity' => now('UTC')]);
         });
     }
 
@@ -624,7 +632,7 @@ class ChatController extends Controller
         DB::table('chat_sessions')
             ->where('session_id', $session->session_id)
             ->update([
-                'last_presence' => $leaving ? now()->subMinute() : now(),
+                'last_presence' => $leaving ? now('UTC')->subMinute() : now('UTC'),
                 'is_viewing' => $viewing,
                 'is_typing' => $typing,
             ]);
@@ -668,7 +676,7 @@ class ChatController extends Controller
             'message' => 'Chat has been reopened.',
             'status' => 'sent',
             'is_read' => 0,
-            'created_at' => now(),
+            'created_at' => now('UTC'),
         ]);
 
         return response()->json(['success' => true]);
@@ -749,7 +757,7 @@ class ChatController extends Controller
 
         DB::table('chat_emails')
             ->whereRaw('LOWER(TRIM(email)) = ?', [$email])
-            ->update(['last_chat_at' => now(), 'updated_at' => now()]);
+            ->update(['last_chat_at' => now('UTC'), 'updated_at' => now('UTC')]);
     }
 
     private function profilePayload($chatEmail, ?Form $form): array
@@ -768,6 +776,9 @@ class ChatController extends Controller
     private function formatMessage($message): array
     {
         $data = (array) $message;
+        if (!empty($data['created_at'])) {
+            $data['created_at'] = Carbon::parse((string) $data['created_at'], 'UTC')->toIso8601String();
+        }
         $data['file_url'] = !empty($data['file_path'])
             ? asset('public/' . ltrim($data['file_path'], '/'))
             : null;
@@ -841,7 +852,7 @@ class ChatController extends Controller
         }
 
         return DB::table('admin_users')
-            ->where('last_activity', '>', now()->subSeconds(10))
+            ->where('last_activity', '>', now('UTC')->subSeconds(10))
             ->exists();
     }
 
@@ -852,7 +863,7 @@ class ChatController extends Controller
         }
 
         return DB::table('admin_users')
-            ->where('last_activity', '>', now()->subSeconds(10))
+            ->where('last_activity', '>', now('UTC')->subSeconds(10))
             ->where('is_viewing', 1)
             ->where(function ($query) use ($sessionId) {
                 $query->where('viewing_session_id', $sessionId)

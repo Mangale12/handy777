@@ -25,7 +25,7 @@
                 ?>
                <br><br>
                Sincerely,<br>
-               <b>Noor Games </b>
+               <b>AB Gaming</b>
            </td>
        </tr>
    </tbody>

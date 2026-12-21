@@ -17,7 +17,7 @@
 <!-- HEADER -->
 <tr>
 <td align="center" style="background-color:#1f2937; padding:25px;">
-    <h1 style="color:#22c55e; margin:0;">Emmy Club</h1>
+    <h1 style="color:#22c55e; margin:0;">AB Gaming</h1>
     <p style="color:#9ca3af; margin:5px 0 0;">Important Page Update</p>
 </td>
 </tr>
@@ -28,10 +28,9 @@
 
 <p style="font-size:16px; margin-top:0;">Hi <strong>{{ $customerName }}</strong>,</p>
 
-<p>We wanted to let you know that the <strong>AB page has been suspended</strong> and is no longer available.</p>
+<p>We wanted to let you know that the previous AB Gaming page is no longer available.</p>
 
-<p>Not to worry, we've set up a new page so you can stay connected with us. You can find it here:
-The AB Gaming page has been suspended, so we've set up a new one: <strong>Emmy Club.</strong></p>
+<p>We have created a new page called <strong>Emmy Club</strong> so you can stay connected with us. You can visit it using the button below.</p>
 <!-- BUTTON -->
 <table align="center" cellpadding="0" cellspacing="0" style="margin:25px auto;">
 <tr>
@@ -54,7 +53,7 @@ If the button doesn't work, copy this link:<br>
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#1f2937; border-radius:8px; margin:20px 0;">
 <tr>
 <td style="padding:20px;">
-    <p style="margin:0 0 8px; color:#e5e7eb;"><strong>Emmy Club</strong></p>
+    <p style="margin:0 0 8px; color:#e5e7eb;"><strong>AB Gaming</strong></p>
     <p style="margin:0; font-size:14px; color:#9ca3af;">
         WhatsApp:
         <a href="{{ $whatsappLink }}" target="_blank" style="color:#60a5fa; text-decoration:none;">{{ $whatsapp }}</a>
@@ -69,9 +68,9 @@ If the button doesn't work, copy this link:<br>
 
 <p style="margin-top:30px; margin-bottom:0;">
 Best regards,<br>
-<strong>Emmy William</strong><br>
+<strong>AB Gaming Support</strong><br>
 <span style="color:#9ca3af; font-size:14px;">
-    Emmy Club<br>
+    AB Gaming<br>
     WhatsApp: {{ $whatsapp }}
 </span>
 </p>
@@ -81,9 +80,12 @@ Best regards,<br>
 
 <!-- FOOTER -->
 <tr>
-<td style="background:#020617; text-align:center; padding:20px; color:#6b7280; font-size:11px;">
-&copy; {{ date('Y') }} Emmy Club<br>
-<b>Stay connected for more updates and events.</b>
+<td style="background:#020617; text-align:center; padding:20px; color:#6b7280; font-size:11px; line-height:1.6;">
+&copy; {{ date('Y') }} AB Gaming. All rights reserved.<br>
+<a href="{{ route('privacy.policy') }}" style="color:#60a5fa; text-decoration:none;">Privacy Policy</a>
+&nbsp;&middot;&nbsp;
+<a href="{{ route('terms.conditions') }}" style="color:#60a5fa; text-decoration:none;">Terms &amp; Conditions</a><br>
+<span>You received this service email because you requested or used AB Gaming support.</span>
 </td>
 </tr>
 

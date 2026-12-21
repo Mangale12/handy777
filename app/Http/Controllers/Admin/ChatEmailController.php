@@ -39,13 +39,14 @@ class ChatEmailController extends Controller
                     . '<a href="' . e($editUrl) . '" class="btn btn-info btn-sm chat-email-action" '
                     . 'title="Edit chat email" aria-label="Edit chat email">'
                     . '<i class="fa fa-pencil"></i></a>'
-                    . '<form action="' . e($sendUrl) . '" method="POST" class="d-inline-block">'
+                    . '<form action="' . e($sendUrl) . '" method="POST" class="d-inline-block chat-email-send-form" '
+                    . 'data-email="' . e($chatEmail->email) . '">'
                     . csrf_field()
                     . '<button type="submit" class="btn btn-primary btn-sm chat-email-action" '
                     . 'title="Send chat code email" aria-label="Send chat code email">'
                     . '<i class="fa fa-envelope"></i></button></form>'
-                    . '<form action="' . e($deleteUrl) . '" method="POST" class="d-inline-block" '
-                    . 'onsubmit="return confirm(\'Delete this chat email?\')">'
+                    . '<form action="' . e($deleteUrl) . '" method="POST" class="d-inline-block chat-email-delete-form" '
+                    . 'data-email="' . e($chatEmail->email) . '">'
                     . csrf_field() . method_field('DELETE')
                     . '<button type="submit" class="btn btn-danger btn-sm chat-email-action" '
                     . 'title="Delete chat email" aria-label="Delete chat email">'
@@ -107,6 +108,13 @@ class ChatEmailController extends Controller
         }
 
         return back()->with('success', 'Chat code email sent to ' . $chatEmail->email . '.');
+    }
+
+    public function unsubscribe(ChatEmail $chatEmail)
+    {
+        $chatEmail->update(['allow_chat' => false]);
+
+        return view('legal.chat-email-unsubscribed', compact('chatEmail'));
     }
 
     public function destroy(ChatEmail $chatEmail)

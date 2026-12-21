@@ -46,7 +46,7 @@
                @endif
                <br><br>
                Sincerely,<br>
-               <b><?php echo ($details1['theme'] == 'default')?'Noor':ucfirst($details1['theme']) ?> Games </b><br>
+               <b>AB Gaming</b><br>
                <?php echo Carbon\Carbon::now().'   ('.config('app.timezone').')'  ?>
 
            </td>

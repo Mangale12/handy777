@@ -32,9 +32,9 @@ class crossedPlayers extends Mailable {
         $subject = 'Congratulations You are Eligible for Spinner';
         $settings = GeneralSetting::first();
 
-        $title = ($settings->theme == 'default')?'handy77':ucwords($settings->theme);
+        $title = config('mail.from.name', 'AB Gaming');
 
-        return $this->from('admin@test99.caandv.com', $title.' Games')
+        return $this->from(config('mail.from.address'), $title)
                     ->subject($subject)
                     ->markdown('mails.exmpl2')
                     ->with([

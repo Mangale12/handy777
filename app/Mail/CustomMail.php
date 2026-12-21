@@ -29,11 +29,6 @@ class CustomMail extends Mailable
     {
         $subject = 'Users Updated List';
 
-        $settings = GeneralSetting::first();
-        $title = ($settings && $settings->theme == 'default') 
-            ? 'Handy777' 
-            : ucwords($settings->theme ?? 'Handy');
-
         return $this
                     ->subject($subject)
                     ->markdown('mails.exmpl')
