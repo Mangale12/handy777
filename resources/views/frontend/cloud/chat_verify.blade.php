@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/handy_fav.png') }}">
     <title>Verify chat access · {{ config('app.name', 'AB Gaming') }}</title>
     <style>
         :root { --blue:#246bfe; --blue-dark:#7448f5; --pink:#f0449d; --ink:#172033; --muted:#65708a; --line:#dfe5f0; }
